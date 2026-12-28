@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xWygKlgs9XcAwWHLepyEo4oFmZikYapd48r3RoD2Y+8='; style-src 'sha256-gdWBJsLniMTiM4FOXkoSEXR+hXn6pOA8O9BB1EPcH8Q='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lN1KW+g/zN//DYyv5iFnBCllYg10S/ngDUuB2w7vtmo='; style-src 'sha256-CFnEGo1ZEMmKpKkS9v3lwuTSAaG1X+AeuS74pLLLAKg='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -36,15 +36,16 @@ kbd { padding: 1px 7px; border: 1px solid rgba(245, 248, 243, .6); border-radius
 #path { padding: 8px 10px; background: rgba(0, 0, 0, .22); word-break: break-all; }
 #help button { padding: 5px 12px; border: 1px solid rgba(245, 248, 243, .6); border-radius: 3px; background: none; }
 
-#view { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+#view { display: flex; flex-direction: column; height: 100%; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--board); color: var(--chalk); }
-#q { flex: 1 1 150px; min-width: 0; padding: 7px 11px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); }
+#q { flex: 1 1 130px; min-width: 0; padding: 7px 11px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); }
 #kinds { display: flex; }
-#kinds button, #around, #month, #manage summary { padding: 6px 11px; border: 1px solid rgba(245, 248, 243, .45); background: var(--board); color: var(--chalk); }
+#filter, #kinds button, #around, #month, #manage summary { padding: 6px 10px; border: 1px solid rgba(245, 248, 243, .45); background: var(--board); color: var(--chalk); font-size: 14px; line-height: 24px; }
 #kinds button + button { border-left: 0; }
 #month { padding-right: 6px; border-radius: 0; }
 #month option, #month optgroup { background: #fff; color: var(--ink); }
-#kinds [aria-pressed="true"], #around[aria-pressed="true"], #month.on { background: var(--yellow); color: var(--ink); }
+#kinds [aria-pressed="true"], #around[aria-pressed="true"], #month.on, #filter.on { background: var(--yellow); color: var(--ink); }
+#filter[aria-expanded="true"] { background: var(--wall); color: var(--ink); }
 #manage { position: relative; }
 #manage summary { list-style: none; }
 #manage summary::-webkit-details-marker { display: none; }
@@ -52,9 +53,30 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding:
 #info { margin: 0 0 10px; font-size: 13px; color: var(--soft); }
 #manage div button { display: block; width: 100%; margin-top: 6px; padding: 7px 12px; border: 1px solid var(--board); border-radius: 3px; background: none; color: var(--board); }
 #manage div button.sure { border-color: #8c1d18; background: #8c1d18; color: #fff; }
+#cond { flex: 0 1 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); align-items: center; gap: 8px 26px; min-height: 0; overflow: auto; padding: 12px 14px; background: var(--wall); border-bottom: 1px solid var(--line); font-size: 14px; }
+.f { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.f > span { flex: 0 0 62px; }
+.f > input { flex: 1; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid #6f877a; border-radius: 3px; background: #fff; }
+.f > i { font-style: normal; }
+.ticks { flex-wrap: wrap; gap: 4px 14px; }
+.ticks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.ticks input { width: 17px; height: 17px; margin: 0; accent-color: var(--board); }
+.do { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.do span { white-space: nowrap; }
+.do p { flex: 1 1 300px; margin: 0; color: var(--soft); font-size: 13px; }
+.do button { padding: 5px 16px; border: 1px solid var(--board); border-radius: 3px; background: none; color: var(--board); }
+.do #see { background: var(--board); color: var(--chalk); }
+.do button:disabled { opacity: .5; cursor: default; }
+#names { position: fixed; z-index: 3; margin: 0; padding: 4px 0; overflow: auto; border: 1px solid #6f877a; background: #fff; box-shadow: 0 6px 18px rgba(20, 40, 30, .22); font-size: 14px; list-style: none; }
+#names li { padding: 4px 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+#names li:hover, #names [aria-selected="true"] { background: #dcebe2; }
+#names small { margin-left: 8px; color: var(--soft); font-size: 13px; }
+#chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 14px; background: var(--wall); border-bottom: 1px solid var(--line); font-size: 13px; }
+#chips button { max-width: 100%; overflow: hidden; padding: 2px 9px; border: 1px solid var(--board); border-radius: 3px; background: #fff; color: var(--board); white-space: nowrap; text-overflow: ellipsis; }
+#chips button:last-child { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
 #said { margin: 0; padding: 8px 16px; background: var(--yellow); }
 
-main { display: grid; grid-template-columns: minmax(240px, 34%) 1fr; min-height: 0; }
+main { flex: 1 1 0; display: grid; grid-template-columns: minmax(240px, 34%) 1fr; grid-template-rows: minmax(0, 1fr); min-height: 130px; }
 #list, #read { overflow: auto; min-height: 0; }
 #list { border-right: 1px solid var(--line); }
 #count { position: sticky; top: 0; padding: 7px 14px; background: var(--wall); border-bottom: 1px solid var(--line); color: var(--soft); font-size: 13px; }
@@ -83,6 +105,7 @@ mark { background: var(--yellow); color: inherit; }
 
 @media (max-width: 640px) {
   main { grid-template-columns: 1fr; }
+  .filtering main, .reading #chips { display: none; }
   #list { border: 0; }
   #read { display: none; padding: 16px 18px 40px; }
   .reading #list { display: none; }
@@ -115,6 +138,7 @@ mark { background: var(--yellow); color: inherit; }
 <section id="view" hidden>
   <header>
     <input id="q" type="search" aria-label="찾을 낱말" placeholder="옛 쪽지 찾기">
+    <button id="filter" aria-expanded="false" aria-controls="cond">필터</button>
     <div id="kinds" role="group" aria-label="종류"></div>
     <select id="month" aria-label="달 고르기"></select>
     <button id="around" aria-pressed="false" hidden></button>
@@ -127,6 +151,19 @@ mark { background: var(--yellow); color: inherit; }
       </div>
     </details>
   </header>
+  <form id="cond" aria-label="필터" autocomplete="off" hidden>
+    <label class="f"><span>보낸사람</span><input name="from" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="names" placeholder="이름이나 부서" spellcheck="false"></label>
+    <label class="f"><span>받는사람</span><input name="to" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="names" placeholder="이름이나 부서" spellcheck="false"></label>
+    <label class="f"><span>제목</span><input name="subj" type="text"></label>
+    <label class="f"><span>내용</span><input name="body" type="text"></label>
+    <div class="f" role="group" aria-label="수신일"><span>수신일</span><input name="in1" type="date" aria-label="수신일 처음"><i>~</i><input name="in2" type="date" aria-label="수신일 끝"></div>
+    <div class="f" role="group" aria-label="발신일"><span>발신일</span><input name="out1" type="date" aria-label="발신일 처음"><i>~</i><input name="out2" type="date" aria-label="발신일 끝"></div>
+    <label class="f"><span>첨부 이름</span><input name="file" type="text" placeholder="파일 이름이나 hwp, pdf" spellcheck="false"></label>
+    <div class="f ticks"><label><input name="att" type="checkbox">첨부 있음</label><label><input name="link" type="checkbox">링크 있음</label><label><input name="solo" type="checkbox">받는사람 한 명</label><label id="marked" hidden><input name="mark" type="checkbox">북마크</label></div>
+    <div class="do"><p>수신일은 받은 쪽지, 발신일은 보낸 쪽지의 날짜입니다. 쉼표로 나눠 적으면 그중 하나만 맞아도 찾습니다.</p><span><button type="button" id="clear">필터 해제</button> <button id="see"></button></span></div>
+  </form>
+  <ul id="names" role="listbox" aria-label="이름 고르기" hidden></ul>
+  <div id="chips" role="group" aria-label="걸어 둔 필터" hidden></div>
   <p id="said" role="status" hidden></p>
   <main>
     <section id="list" aria-label="찾은 쪽지"><div id="count" role="status"></div><div id="items"></div></section>
@@ -406,11 +443,11 @@ const Core = (() => {
     if (!db.has('tblMessage')) return { name, skip: '옛 메신저의 쪽지가 든 파일이 아닙니다. 파일 이름이 @Talk_plain.db인지 확인하세요.' };
     const recs = [], rooms = new Map(), used = new Map(); let bad = 0;
     const text = s => (s || '').replace(/\r\n?/g, '\n').trim();
-    for (const r of db.rows('tblMessage', ['sSenderName', 'sSenderPart', 'sDate', 'cIsSend', 'sSubject', 'sContent', 'sAttach', 'sAttachOriginal', 'sReceiverNames', 'sDeleted'])) {
+    for (const r of db.rows('tblMessage', ['sSenderName', 'sSenderPart', 'sDate', 'cIsSend', 'sSubject', 'sContent', 'sAttach', 'sAttachOriginal', 'sReceiverNames', 'sDeleted', 'sBookMark'])) {
       if (r.sDeleted === 'Y') continue; // 옛 메신저에서 지운 쪽지는 옮기지 않는다
       const d = stampOf(r.sDate), n = text(r.sSenderName), part = text(r.sSenderPart);
       if (!d) { bad++; continue; }
-      recs.push({ k: r.cIsSend === 'Y' ? '보냄' : '받음', d, n, f: part ? `${n}(${part})` : n, t: text(r.sReceiverNames), s: text(r.sSubject), b: text((r.sContent || '').split('{RTF}')[0]), a: attached(r.sAttachOriginal || r.sAttach || ''), r: '' });
+      recs.push({ k: r.cIsSend === 'Y' ? '보냄' : '받음', d, n, f: part ? `${n}(${part})` : n, t: text(r.sReceiverNames), s: text(r.sSubject), b: text((r.sContent || '').split('{RTF}')[0]), a: attached(r.sAttachOriginal || r.sAttach || ''), r: '', ...(r.sBookMark === 'Y' && { m: 1 }) }); // m: 옛 메신저에서 북마크한 쪽지
     }
     for (const r of db.rows('tblChatRoomInfo', ['sRoomId', 'sRoomName', 'sUserNames'])) {
       const label = text(r.sRoomName) || text(r.sUserNames) || '이름 없는 대화방', no = (used.get(label) || 0) + 1;
@@ -791,19 +828,19 @@ const Core = (() => {
   const calm = () => { clearTimeout(sure); sure = 0; $('wipe').textContent = '이 PC에서 지우기'; $('wipe').className = ''; };
   $('manage').ontoggle = () => { if (!$('manage').open) calm(); };
   document.addEventListener('pointerdown', e => { if (!$('manage').contains(e.target)) $('manage').open = false; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('manage').open = false; $('view').classList.remove('reading'); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('manage').open) $('manage').open = false; else if (!cond.hidden) { fold(true); $('filter').focus(); } else $('view').classList.remove('reading'); });
 
   /* ---------- 보기 ---------- */
 
   const WD = '일월화수목금토', day = d => { const [y, m, dd] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, dd); };
   const when = d => `${d.slice(0, 10)} (${WD[day(d).getDay()]}) ${d.slice(11, 16)}`;
   const now = new Date(), near = y => { const c = +new Date(y, now.getMonth(), now.getDate()); return r => Math.abs(day(r.d) - c) <= 14 * 864e5; };
-  const S = { q: '', words: [], kind: '', month: '', around: false };
+  const S = { q: '', words: [], kind: '', month: '', around: false, f: {} };
   let aroundYear = 0, shown = [], drawn = 0, current = null;
 
   // 찾은 낱말은 표시하고 웹 주소는 누를 수 있게 한다
-  function fill(node, text) {
-    const w = S.words.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  function fill(node, text, words = S.words) {
+    const w = words.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const re = new RegExp(`(https?://[^\\s<>"'）)]+)${w.length ? `|(${w.join('|')})` : ''}`, 'gi');
     let p = 0, m;
     while ((m = re.exec(text))) {
@@ -815,14 +852,116 @@ const Core = (() => {
   }
   const flat = s => s.replace(/\s+/g, ' ').trim();
   const title = r => r.s || (r.k === '대화' ? r.r || '대화방' : flat(r.b).slice(0, 60)) || '(내용 없음)';
-  const snippet = r => { const t = flat(r.b), at = S.words.length ? t.toLowerCase().indexOf(S.words[0]) : 0; return at > 24 ? '…' + t.slice(at - 20, at + 60) : t.slice(0, 80); };
+  const snippet = r => { const t = flat(r.b), s = t.toLowerCase(), at = wordsOf('body').map(w => s.indexOf(w)).find(i => i >= 0) ?? 0; return at > 24 ? '…' + t.slice(at - 20, at + 60) : t.slice(0, 80); };
+
+  /* ---------- 필터 ---------- */
+
+  const cond = $('cond'), F = cond.elements, TEXT = ['from', 'to', 'subj', 'body', 'file'], KEYS = [...TEXT, 'in1', 'in2', 'out1', 'out2', 'att', 'link', 'solo', 'mark'];
+  // 빈칸으로 나눈 낱말은 모두, 쉼표로 나눈 것은 하나라도 맞으면 된다. 35,000처럼 숫자 사이에 든 쉼표는 나누지 않는다
+  const COMMA = /(?<!\d),|,(?!\d)/;
+  const parse = v => (v || '').toLowerCase().split(COMMA).map(x => x.split(/\s+/).filter(Boolean)).filter(x => x.length);
+  const fits = (x, want) => want.some(ws => ws.every(w => x.includes(w)));
+  const wordsOf = k => [...new Set([...S.words, ...parse(S.f[k]).flat()])];
+  const once = f => { const m = new Map(); return x => { if (!m.has(x)) m.set(x, f(x)); return m.get(x); }; }; // 단체 쪽지는 받는사람이 똑같은 것이 많아 한 번만 나눈다
+  const people = once(Core.people), peopleLow = once(t => people(t).map(x => x.toLowerCase()));
+  const members = r => people(r.r.replace(/ \(\d+\)$/, '')); // 이름이 같은 방에 붙여 둔 번호는 뺀다
+  const LOOK = { // 칸마다 볼 글. 제목은 목록에 보이는 그대로, 받는사람과 첨부는 하나씩 따로 본다
+    from: r => [r.f], to: r => members(r).filter(x => x !== r.f), subj: r => [title(r)], body: r => [r.b], file: r => r.a,
+  };
+  const low = (r, k) => (k === 'to' && r.k !== '대화' ? peopleLow(r.t) : ((r.low ??= {})[k] ??= LOOK[k](r).map(x => x.toLowerCase())));
+  let mine = new Set(); // 보낸 쪽지에 적힌 내 이름. 대화방에서 내가 한 말을 가린다
+  const sent = r => r.k === '보냄' || (r.k === '대화' && mine.has(r.f));
+  const order = (a, b) => (a && b && a > b ? [b, a] : [a, b]); // 날짜를 거꾸로 넣어도 된다
+
+  function tester() {
+    const t = [], f = S.f, [i1, i2] = order(f.in1, f.in2), [o1, o2] = order(f.out1, f.out2);
+    for (const k of TEXT) { const want = parse(f[k]); if (want.length) t.push(r => low(r, k).some(x => fits(x, want))); }
+    // 날짜는 쪽지마다 하나다. 받은 쪽지의 날짜가 수신일, 보낸 쪽지의 날짜가 발신일이고, 둘 다 넣으면 양쪽을 함께 보여 준다
+    const within = (d, a, b) => !!(a || b) && (!a || d >= a) && (!b || d <= b);
+    if (i1 || i2 || o1 || o2) t.push(r => (sent(r) ? within(r.d.slice(0, 10), o1, o2) : within(r.d.slice(0, 10), i1, i2)));
+    if (f.att) t.push(r => r.a.length > 0);
+    if (f.link) t.push(r => /https?:\/\/|www\./i.test(r.b));
+    if (f.solo) t.push(r => (r.k === '대화' ? members(r).length === 2 && members(r).includes(r.f) : low(r, 'to').length === 1));
+    if (f.mark) t.push(r => r.m);
+    return r => t.every(x => x(r));
+  }
+
+  const CHIPS = [['보낸사람', 'from'], ['받는사람', 'to'], ['제목', 'subj'], ['내용', 'body'], ['첨부 이름', 'file'], ['수신일', 'in1', 'in2'], ['발신일', 'out1', 'out2'], ['첨부 있음', 'att'], ['링크 있음', 'link'], ['받는사람 한 명', 'solo'], ['북마크', 'mark']];
+  const active = () => CHIPS.filter(([, ...ks]) => ks.some(k => S.f[k]));
+  function chipText([label, k, k2]) {
+    if (!k2) return S.f[k] === true ? label : `${label} ${S.f[k]}`;
+    const [a, b] = order(S.f[k], S.f[k2]);
+    return `${label} ${a === b ? a : a && b ? `${a}~${b}` : a ? `${a}부터` : `${b}까지`}`;
+  }
+  const empty = ks => { for (const k of ks) if (F[k].type === 'checkbox') F[k].checked = false; else F[k].value = ''; };
+  function chips() { // 필터를 접어도 무엇이 걸려 있는지 보이게 한다
+    const on = active(), off = el('button', '', '필터 해제'); off.onclick = () => { empty(KEYS); sync(); $('filter').focus(); };
+    $('filter').textContent = on.length ? `필터 ${on.length}` : '필터'; $('filter').classList.toggle('on', on.length > 0);
+    $('clear').disabled = !on.length; $('chips').hidden = !on.length || !cond.hidden;
+    $('chips').replaceChildren(...on.map(c => { const text = chipText(c), b = el('button', '', `${text}  ×`); b.title = text; b.setAttribute('aria-label', `${text} 해제`); b.onclick = () => { empty(c.slice(1)); sync(); ($('chips').hidden ? $('filter') : $('chips').firstChild).focus(); }; return b; }), off);
+  }
+  function fold(shut) {
+    cond.hidden = shut; $('filter').setAttribute('aria-expanded', !shut); $('view').classList.toggle('filtering', !shut); chips(); remember();
+    if (!shut) { $('view').classList.remove('reading'); warm(); }
+  }
+  const warm = (i = 0) => { if (i >= all.length) return; for (const r of all.slice(i, i + 600)) low(r, 'to'); setTimeout(warm, 0, i + 600); }; // 받는사람은 양이 많아 조금씩 미리 나눠 둔다
+  $('filter').onclick = () => { fold(!cond.hidden); if (!cond.hidden) F.from.focus(); };
+  $('clear').onclick = () => { empty(KEYS); sync(); F.from.focus(); };
+  cond.onsubmit = e => { e.preventDefault(); sync(); fold(true); (document.querySelector('.item') || $('filter')).focus(); };
+  cond.oninput = () => { clearTimeout(timer); timer = setTimeout(sync, 160); };
+  for (const k of ['in1', 'in2', 'out1', 'out2']) F[k].onblur = e => { const v = e.target.value; if (/^00\d\d-/.test(v)) { e.target.value = `20${v.slice(2)}`; sync(); } }; // 25년이라고만 쳐도 2025년으로 본다
+
+  // 이름 고르기: 치는 대로 주고받은 사람을 보여 준다
+  const nameOf = once(x => x.match(/^(.*\S)\s*\(([^()]*)\)$/) || [x, x, '']);
+  const names = $('names'); let book = {}, asked = null, at = -1;
+  function known(k) { // 보낸사람은 나에게 많이 보낸 순서, 받는사람은 내가 많이 보낸 순서
+    if (book[k]) return book[k];
+    const sum = new Map(), m = new Map(); // 같은 글은 묶어서 센다
+    for (const r of all) if (k === 'from' || r.k !== '대화') { const x = k === 'from' ? r.f : r.t; sum.set(x, (sum.get(x) || 0) + (k === 'from' ? (sent(r) ? 0 : 1) : r.k === '보냄' ? 1e6 : 1)); }
+    for (const [t, n] of sum) for (const x of k === 'from' ? [t] : people(t)) {
+      const [, name, part] = nameOf(x); if (!name) continue;
+      if (!m.has(name)) m.set(name, { name, part, n: 0 });
+      const p = m.get(name); p.n += n; p.part ||= part; // 대화방에는 부서가 적혀 있지 않다
+    }
+    return (book[k] = [...m.values()].sort((a, b) => b.n - a.n));
+  }
+  function suggest(box) {
+    const last = (box?.value.split(COMMA).at(-1) || '').trim(), ws = last.toLowerCase().split(/\s+/).filter(Boolean);
+    let list = box ? known(box.name).filter(p => ws.every(w => `${p.name} ${p.part}`.toLowerCase().includes(w))).slice(0, 8) : [];
+    if (list.length === 1 && list[0].name === last) list = [];
+    asked?.setAttribute('aria-expanded', 'false'); asked?.removeAttribute('aria-activedescendant'); asked = list.length ? box : null; at = -1; names.hidden = !asked;
+    names.replaceChildren(...list.map((p, i) => { const li = el('li', '', p.name); li.id = `n${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); if (p.part) li.append(el('small', '', p.part)); li.onpointerdown = e => e.preventDefault(); li.onclick = () => pickName(p.name); return li; }));
+    if (!asked) return;
+    const b = box.getBoundingClientRect(); asked.setAttribute('aria-expanded', 'true');
+    names.style.left = `${b.left}px`; names.style.top = `${b.bottom + 2}px`; names.style.width = `${b.width}px`; names.style.maxHeight = `${innerHeight - b.bottom - 10}px`;
+  }
+  function pickName(name) { const box = asked; box.value = [...box.value.split(COMMA).slice(0, -1).map(x => x.trim()), name].join(', '); suggest(null); box.focus(); sync(); }
+  for (const box of [F.from, F.to]) {
+    box.addEventListener('input', () => suggest(box)); box.onclick = () => suggest(box); box.onblur = () => suggest(null);
+    box.onkeydown = e => {
+      if (e.isComposing) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!asked) { suggest(box); if (!asked) return; }
+        const li = names.children, n = li.length; li[at]?.setAttribute('aria-selected', 'false');
+        at = e.key === 'ArrowDown' ? (at + 1) % n : at <= 0 ? n - 1 : at - 1;
+        li[at].setAttribute('aria-selected', 'true'); li[at].scrollIntoView({ block: 'nearest' }); box.setAttribute('aria-activedescendant', li[at].id);
+      } else if (e.key === 'Enter' && asked && at >= 0) { e.preventDefault(); names.children[at].click(); }
+      else if (e.key === 'Escape' && asked) { e.stopPropagation(); suggest(null); }
+    };
+  }
+  cond.onscroll = () => suggest(null); addEventListener('resize', () => suggest(null));
+
+  /* ---------- 목록과 내용 ---------- */
+
+  // 받는사람이 많으면 찾은 사람을 앞에 보여 준다
+  const toList = r => { const p = people(r.t), want = [...parse(S.f.to), ...S.words.map(w => [w])], hit = x => fits(x.toLowerCase(), want); return want.length && p.length > 1 ? [...p.filter(hit), ...p.filter(x => !hit(x))] : p; };
 
   function more() {
     const frag = document.createDocumentFragment();
     for (const r of shown.slice(drawn, drawn + 100)) {
-      const b = el('button', 'item'), p = Core.people(r.t);
+      const b = el('button', 'item'), p = r.k === '보냄' ? toList(r) : [];
       if (r === current) b.setAttribute('aria-current', 'true');
-      b.append(el('span', 'who', `${when(r.d)}  ${r.k === '보냄' ? `받는사람 ${p[0] || ''}${p.length > 1 ? ` 외 ${p.length - 1}명` : ''}` : r.f}`), fill(el('span', 'ttl'), title(r)), fill(el('span', 'bit'), snippet(r)));
+      b.append(el('span', 'who', `${when(r.d)}  ${r.k === '보냄' ? `받는사람 ${p[0] || ''}${p.length > 1 ? ` 외 ${p.length - 1}명` : ''}` : r.f}`), fill(el('span', 'ttl'), title(r), wordsOf('subj')), fill(el('span', 'bit'), snippet(r), wordsOf('body')));
       b.onclick = () => { open(r); document.querySelector('.item[aria-current]')?.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); $('view').classList.add('reading'); };
       frag.append(b);
     }
@@ -839,17 +978,21 @@ const Core = (() => {
     const pane = $('read'); pane.replaceChildren(); pane.scrollTop = 0;
     if (!r) { pane.append(el('p', 'empty', '왼쪽에서 쪽지를 고르면 내용이 여기에 나옵니다.')); return; }
     const back = el('button', '', '목록 보기'); back.id = 'back'; back.onclick = () => $('view').classList.remove('reading');
-    const dl = el('dl'), row = (k, v) => { if (v) dl.append(el('dt', '', k), fill(el('dd'), v)); }, chat = r.k === '대화' && r.f;
+    const dl = el('dl'), row = (k, v, words) => { if (v) dl.append(el('dt', '', k), fill(el('dd'), v, words)); }, chat = r.k === '대화' && r.f;
     row('날짜', chat ? when(r.d).slice(0, 14) : when(r.d));
-    if (!chat) { const p = Core.people(r.t); row('보낸사람', r.f); row('받는사람', p.length > 12 ? `${p.slice(0, 12).join(', ')} 외 ${p.length - 12}명` : p.join(', ')); row('첨부 이름', [...new Set(r.a)].join('\n')); }
+    if (!chat) {
+      const p = toList(r), want = parse(S.f.to);
+      row('보낸사람', r.f, wordsOf('from')); row('받는사람', p.length > 12 ? `${p.slice(0, 12).join(', ')} 외 ${p.length - 12}명` : p.join(', '), [...S.words, ...p.slice(0, 12).filter(x => fits(x.toLowerCase(), want))]);
+      row('첨부 이름', [...new Set(r.a)].join('\n'), wordsOf('file'));
+    }
     const lines = chat ? all.filter(x => x.k === '대화' && x.r === r.r && x.d.slice(0, 10) === r.d.slice(0, 10)).reverse() : null;
     const take = el('button', 'copy', '내용 복사');
     take.onclick = async () => { take.textContent = (await copy(lines ? lines.map(x => `[${x.d.slice(11, 16)}] ${x.f}: ${x.b}`).join('\n') : r.b)) ? '복사했습니다' : '복사하지 못했습니다'; setTimeout(() => { take.textContent = '내용 복사'; }, 1600); };
-    pane.append(back, fill(el('h2'), title(r)), dl, take);
+    pane.append(back, fill(el('h2'), title(r), wordsOf('subj')), dl, take);
     const text = el('div', 'text'); pane.append(text);
-    if (!lines) { fill(text, r.b); return; }
+    if (!lines) { fill(text, r.b, wordsOf('body')); return; }
     for (const x of lines) {
-      const l = el('div', x === r ? 'line on' : 'line'); l.append(el('time', '', x.d.slice(11, 16)), el('b', '', x.f)); fill(l, x.b);
+      const l = el('div', x === r ? 'line on' : 'line'); l.append(el('time', '', x.d.slice(11, 16)), fill(el('b'), x.f, wordsOf('from'))); fill(l, x.b, wordsOf('body'));
       if (x.a.length) l.append(` [첨부 이름: ${x.a.join(', ')}]`);
       text.append(l);
     }
@@ -857,31 +1000,45 @@ const Core = (() => {
   }
 
   function draw() {
-    const inAround = near(aroundYear);
-    const base = all.filter(r => (!S.kind || r.k === S.kind) && (!S.around || inAround(r)) && S.words.every(w => r.hay.includes(w)));
+    const inAround = near(aroundYear), ok = tester(); $('view').classList.remove('reading');
+    const base = all.filter(r => (!S.kind || r.k === S.kind) && (!S.around || inAround(r)) && S.words.every(w => r.hay.includes(w)) && ok(r));
     const per = new Map(); for (const r of base) per.set(r.d.slice(0, 7), (per.get(r.d.slice(0, 7)) || 0) + 1);
     if (S.month && !per.has(S.month)) S.month = '';
     const pickMonth = $('month'); pickMonth.replaceChildren(new Option(`모든 달 (${num(base.length)})`, ''));
     let group; for (const [m, n] of per) { const y = `${m.slice(0, 4)}년`; if (group?.label !== y) { group = el('optgroup'); group.label = y; pickMonth.append(group); } group.append(new Option(`${m.slice(0, 4)}년 ${+m.slice(5)}월 (${num(n)})`, m)); }
     pickMonth.value = S.month; pickMonth.classList.toggle('on', !!S.month);
     shown = S.month ? base.filter(r => r.d.startsWith(S.month)) : base;
+    if (current && !shown.includes(current)) open(null); // 목록에서 빠진 쪽지를 오른쪽에 남겨 두지 않는다
     drawn = 0; $('items').replaceChildren(); $('list').scrollTop = 0; more();
-    $('count').textContent = shown.length ? `${num(shown.length)}개` : '찾은 쪽지가 없습니다. 낱말을 줄이거나 종류를 전체로 바꿔 보세요.';
+    $('count').textContent = shown.length ? `${num(shown.length)}개` : none(); $('see').textContent = shown.length ? `${num(shown.length)}개 보기` : '맞는 쪽지 없음'; chips();
     for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.dataset.k === S.kind);
     $('around').setAttribute('aria-pressed', S.around);
     remember();
   }
+  function none() {
+    const f = S.f, day1 = f.in1 || f.in2, day2 = f.out1 || f.out2;
+    if (S.kind === '보냄' && day1 && !day2) return '보낸 쪽지에는 수신일이 없습니다. 발신일에 넣거나 종류를 전체로 바꿔 보세요.';
+    if (S.kind === '받음' && day2 && !day1) return '받은 쪽지에는 발신일이 없습니다. 수신일에 넣거나 종류를 전체로 바꿔 보세요.';
+    return active().length ? '찾은 쪽지가 없습니다. 필터를 줄이거나 종류를 전체로 바꿔 보세요.' : '찾은 쪽지가 없습니다. 낱말을 줄이거나 종류를 전체로 바꿔 보세요.';
+  }
   const setWords = q => { S.q = q; S.words = [...new Set(q.toLowerCase().split(/\s+/).filter(Boolean))]; };
-  let timer; $('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { setWords(e.target.value); say(''); $('view').classList.remove('reading'); draw(); if (current) open(current); }, 160); };
+  function sync() { // 찾기 칸과 필터를 읽어 다시 그린다
+    clearTimeout(timer); setWords($('q').value);
+    for (const k of KEYS) { const x = F[k]; S.f[k] = x.type === 'checkbox' ? x.checked : x.type === 'date' ? (x.value < '1900' ? '' : x.value) : parse(x.value).length ? x.value.trim() : ''; }
+    say(''); draw(); if (current) open(current);
+  }
+  let timer; $('q').oninput = () => { clearTimeout(timer); timer = setTimeout(sync, 160); };
   $('month').onchange = e => { S.month = e.target.value; draw(); };
   $('around').onclick = () => { S.around = !S.around; S.month = ''; draw(); };
 
   // 브리티는 다른 탭으로 옮기면 이 화면을 닫는다. 돌아왔을 때 보던 자리를 이어 보여 준다
   const keyOf = r => [r.k, r.d, r.f, r.s, r.b.length].join('|');
-  let later; function remember() { if (!KEEP) return; clearTimeout(later); later = setTimeout(() => put('view', { t: Date.now(), q: S.q, kind: S.kind, month: S.month, around: S.around, key: current ? keyOf(current) : '' }).catch(() => {}), 200); }
+  let later; function remember() { if (!KEEP) return; clearTimeout(later); later = setTimeout(() => put('view', { t: Date.now(), q: S.q, kind: S.kind, month: S.month, around: S.around, key: current ? keyOf(current) : '', f: { ...S.f }, open: !cond.hidden }).catch(() => {}), 200); }
 
   function show(last) {
     all = recs.map(r => ({ ...r, hay: [r.s, r.b, r.f, r.t, r.r, ...r.a].join('\n').toLowerCase() })).reverse(); current = null;
+    mine = new Set(all.filter(r => r.k === '보냄').map(r => r.n || r.f)); book = {}; $('marked').hidden = !all.some(r => r.m); // 북마크가 든 자료에서만 보인다
+    for (const k of ['in1', 'in2', 'out1', 'out2']) { F[k].min = all.at(-1).d.slice(0, 10); F[k].max = [all[0].d.slice(0, 10), new Date().toLocaleDateString('sv')].sort()[1]; }
     aroundYear = now.getFullYear() - 1; const oldest = +(all.at(-1)?.d.slice(0, 4) || 0);
     while (aroundYear >= oldest && !all.some(near(aroundYear))) aroundYear--;
     $('around').hidden = aroundYear < oldest; $('around').textContent = aroundYear === now.getFullYear() - 1 ? '작년 이맘때' : `${aroundYear}년 이맘때`; $('around').title = '오늘 날짜의 앞뒤 2주';
@@ -891,11 +1048,11 @@ const Core = (() => {
       const b = el('button', '', label); b.dataset.k = k; b.onclick = () => { S.kind = k; draw(); }; $('kinds').append(b);
     }
     $('info').textContent = `${num(all.length)}개, ${new Date(when0).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}에 불러왔습니다.${KEEP ? '' : ' 미리 보기라 저장하지 않습니다.'}`;
-    if (last && Date.now() - last.t < 30 * 60e3) { setWords(last.q); $('q').value = last.q; S.kind = last.kind; S.month = last.month; S.around = last.around; }
+    if (last && Date.now() - last.t < 30 * 60e3) { setWords(last.q); $('q').value = last.q; S.kind = last.kind; S.month = last.month; S.around = last.around; for (const k of KEYS) { S.f[k] = last.f?.[k] || (F[k].type === 'checkbox' ? false : ''); if (F[k].type === 'checkbox') F[k].checked = S.f[k]; else F[k].value = S.f[k]; } if (last.open) fold(false); }
     const seen = last?.key && all.find(r => keyOf(r) === last.key);
     $('start').hidden = true; $('view').hidden = false;
     if (seen) current = seen;
-    draw(); open(seen || null); $('view').classList.toggle('reading', false);
+    draw(); open(current);
     document.querySelector('.item[aria-current]')?.scrollIntoView({ block: 'nearest' });
     document.body.dataset.ready = all.length;
   }
