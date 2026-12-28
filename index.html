@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xWygKlgs9XcAwWHLepyEo4oFmZikYapd48r3RoD2Y+8='; style-src 'sha256-gdWBJsLniMTiM4FOXkoSEXR+hXn6pOA8O9BB1EPcH8Q='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>옛 쪽지</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2324503f'/%3E%3Cpath d='M3 5h10v7H3z' fill='%23f7dc72'/%3E%3Cpath d='M3 5l5 4 5-4' fill='none' stroke='%2324503f' stroke-width='1.2'/%3E%3C/svg%3E">
+<style>
+:root { --board: #24503f; --chalk: #f5f8f3; --yellow: #f7dc72; --wall: #eaf0ec; --line: #cfdad3; --ink: #1d2b25; --soft: #4e6158; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: #fff; color: var(--ink); font: 15px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 3px solid #d99a00; outline-offset: 2px; }
+
+#start { min-height: 100%; padding: clamp(28px, 9vh, 96px) clamp(20px, 8vw, 96px) 40px; background: var(--board); color: var(--chalk); }
+.note { max-width: 35em; }
+h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.35; letter-spacing: -.02em; }
+.note p { margin: 0; }
+ol { margin: 26px 0 28px; padding: 0; list-style: none; counter-reset: n; }
+ol li { position: relative; padding: 0 0 14px 42px; counter-increment: n; }
+ol li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border: 2px solid var(--yellow); border-radius: 50%; color: var(--yellow); font-weight: 700; line-height: 22px; text-align: center; }
+kbd { padding: 1px 7px; border: 1px solid rgba(245, 248, 243, .6); border-radius: 3px; font: inherit; font-size: 13px; }
+.main { padding: 12px 26px; border: 0; border-radius: 3px; background: var(--yellow); color: var(--ink); font-size: 17px; font-weight: 700; }
+.main:hover { background: #ffe88f; }
+.main:disabled { opacity: .75; cursor: progress; }
+#err { margin-top: 18px; padding: 10px 14px; background: var(--chalk); color: #8c1d18; border-radius: 3px; }
+#where { margin-top: 26px; font-size: 14px; color: #d5e2da; }
+#help { margin-top: 18px; font-size: 14px; }
+#help p { margin: 8px 0; }
+#path { padding: 8px 10px; background: rgba(0, 0, 0, .22); word-break: break-all; }
+#help button { padding: 5px 12px; border: 1px solid rgba(245, 248, 243, .6); border-radius: 3px; background: none; }
+
+#view { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--board); color: var(--chalk); }
+#q { flex: 1 1 150px; min-width: 0; padding: 7px 11px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); }
+#kinds { display: flex; }
+#kinds button, #around, #month, #manage summary { padding: 6px 11px; border: 1px solid rgba(245, 248, 243, .45); background: var(--board); color: var(--chalk); }
+#kinds button + button { border-left: 0; }
+#month { padding-right: 6px; border-radius: 0; }
+#month option, #month optgroup { background: #fff; color: var(--ink); }
+#kinds [aria-pressed="true"], #around[aria-pressed="true"], #month.on { background: var(--yellow); color: var(--ink); }
+#manage { position: relative; }
+#manage summary { list-style: none; }
+#manage summary::-webkit-details-marker { display: none; }
+#manage div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; width: 250px; padding: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); box-shadow: 0 6px 18px rgba(20, 40, 30, .22); }
+#info { margin: 0 0 10px; font-size: 13px; color: var(--soft); }
+#manage div button { display: block; width: 100%; margin-top: 6px; padding: 7px 12px; border: 1px solid var(--board); border-radius: 3px; background: none; color: var(--board); }
+#manage div button.sure { border-color: #8c1d18; background: #8c1d18; color: #fff; }
+#said { margin: 0; padding: 8px 16px; background: var(--yellow); }
+
+main { display: grid; grid-template-columns: minmax(240px, 34%) 1fr; min-height: 0; }
+#list, #read { overflow: auto; min-height: 0; }
+#list { border-right: 1px solid var(--line); }
+#count { position: sticky; top: 0; padding: 7px 14px; background: var(--wall); border-bottom: 1px solid var(--line); color: var(--soft); font-size: 13px; }
+.item { display: block; width: 100%; padding: 8px 14px 9px; border: 0; border-bottom: 1px solid #e6ece8; background: none; text-align: left; }
+.item:hover { background: #f3f7f4; }
+.item[aria-current="true"] { background: #dcebe2; }
+.item > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.item .who, .item .bit { font-size: 13px; color: var(--soft); }
+.item .ttl { font-weight: 700; }
+
+#read { padding: 22px 28px 48px; }
+#read > * { max-width: 46em; }
+#read h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.4; }
+#back { display: none; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0 0 14px; font-size: 14px; }
+dt { color: var(--soft); }
+dd { margin: 0; white-space: pre-line; }
+.copy, #back { padding: 6px 14px; border: 1px solid var(--board); border-radius: 3px; background: none; color: var(--board); }
+.text { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); white-space: pre-wrap; line-height: 1.75; }
+.line { padding: 5px 8px; }
+.line.on { background: #fdf4cf; }
+.line b { margin-right: 8px; }
+.line time { margin-right: 8px; color: var(--soft); font-size: 13px; }
+mark { background: var(--yellow); color: inherit; }
+.empty { color: var(--soft); }
+
+@media (max-width: 640px) {
+  main { grid-template-columns: 1fr; }
+  #list { border: 0; }
+  #read { display: none; padding: 16px 18px 40px; }
+  .reading #list { display: none; }
+  .reading #read { display: block; }
+  #back { display: block; margin-bottom: 14px; }
+}
+</style>
+</head>
+<body>
+<section id="start" hidden>
+  <div class="note">
+    <h1>옛 쪽지를 이 탭에서 봅니다</h1>
+    <p>한 번만 불러오면 다음부터는 탭을 누를 때 바로 열립니다.</p>
+    <ol>
+      <li>굿바이GOE를 열고 로그인합니다. 쪽지 목록이 보이면 됩니다.</li>
+      <li>아래 단추를 누르고, 열린 파일 창에서 <kbd>Ctrl</kbd> + <kbd>V</kbd>를 누른 다음 <kbd>Enter</kbd>를 누릅니다.</li>
+    </ol>
+    <button id="pull" class="main">쪽지 불러오기</button>
+    <p id="err" role="alert" hidden></p>
+    <p id="where">쪽지는 이 PC 안에만 저장됩니다. 인터넷으로 보내지 않고, 같은 채널의 다른 사람에게도 보이지 않습니다. 여럿이 함께 쓰는 PC에서는 불러오지 마세요.</p>
+    <details id="help">
+      <summary>붙여 넣어지지 않을 때</summary>
+      <p>아래 글을 복사하고 [파일 직접 고르기]를 누른 뒤, 파일 이름 칸에 붙여 넣으세요.</p>
+      <p id="path"></p>
+      <button id="copyPath">복사</button> <button id="pick">파일 직접 고르기</button>
+    </details>
+  </div>
+</section>
+
+<section id="view" hidden>
+  <header>
+    <input id="q" type="search" aria-label="찾을 낱말" placeholder="옛 쪽지 찾기">
+    <div id="kinds" role="group" aria-label="종류"></div>
+    <select id="month" aria-label="달 고르기"></select>
+    <button id="around" aria-pressed="false" hidden></button>
+    <details id="manage">
+      <summary>관리</summary>
+      <div>
+        <p id="info"></p>
+        <button id="again">새로 불러오기</button>
+        <button id="wipe">이 PC에서 지우기</button>
+      </div>
+    </details>
+  </header>
+  <p id="said" role="status" hidden></p>
+  <main>
+    <section id="list" aria-label="찾은 쪽지"><div id="count" role="status"></div><div id="items"></div></section>
+    <article id="read" tabindex="-1"></article>
+  </main>
+</section>
+<input type="file" id="file" accept=".db" hidden aria-label="굿바이GOE 쪽지 파일">
+<script>
+const Core = (() => {
+  'use strict';
+  const enc = new TextEncoder();
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- 읽기 ---------- */
+
+  function decodeText(u8) {
+    if (u8[0] === 0xff && u8[1] === 0xfe) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+    catch { return new TextDecoder('euc-kr').decode(u8); }
+  }
+
+  function parseCSV(t) {
+    const rows = [], n = t.length;
+    const stop = c => c === ',' || c === '\n' || c === '\r';
+    let row = [], i = 0;
+    while (i < n) {
+      let v = '';
+      if (t[i] === '"') {
+        let j = i + 1;
+        for (;;) {
+          const q = t.indexOf('"', j);
+          if (q < 0) { v += t.slice(j); j = n; break; }
+          if (t[q + 1] === '"') { v += t.slice(j, q + 1); j = q + 2; continue; }
+          v += t.slice(j, q); j = q + 1; break;
+        }
+        i = j;
+      }
+      let k = i;
+      while (k < n && !stop(t[k])) k++;
+      v += t.slice(i, k); i = k;
+      row.push(v);
+      if (t[i] === ',') { i++; if (i >= n) row.push(''); continue; }
+      if (t[i] === '\r') i++;
+      if (t[i] === '\n') i++;
+      rows.push(row); row = [];
+    }
+    if (row.length) rows.push(row);
+    return rows;
+  }
+
+  const pipe = async (u8, stream) =>
+    new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+  const inflateRaw = u8 => pipe(u8, new DecompressionStream('deflate-raw'));
+  const deflateRaw = u8 => pipe(u8, new CompressionStream('deflate-raw'));
+
+  async function unzip(u8, want) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = new Map();
+    let e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('엑셀 파일을 열 수 없습니다.');
+    let p = dv.getUint32(e + 16, true);
+    for (let i = dv.getUint16(e + 10, true); i > 0 && dv.getUint32(p, true) === 0x02014b50; i--) {
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const lo = dv.getUint32(p + 42, true), name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (!want(name)) continue;
+      const st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+      const d = u8.subarray(st, st + size);
+      out.set(name, method === 0 ? d : await inflateRaw(d));
+    }
+    return out;
+  }
+
+  const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+  const unxml = s => s.replace(/&(#x?[0-9a-f]+|lt|gt|amp|quot|apos);/gi, (_, e) =>
+    e[0] !== '#' ? ENT[e.toLowerCase()] : String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)));
+  function textOf(x) {
+    let s = '', m; const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+    while ((m = re.exec(x))) s += m[1];
+    return unxml(s).replace(/_x000D_/g, '');
+  }
+
+  async function parseXLSX(u8) {
+    const z = await unzip(u8, n => /^xl\/(sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(n));
+    const td = new TextDecoder(), shared = [], sheets = [];
+    if (z.has('xl/sharedStrings.xml')) {
+      const x = td.decode(z.get('xl/sharedStrings.xml')).replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+      const re = /<si\s*\/>|<si>([\s\S]*?)<\/si>/g; let m;
+      while ((m = re.exec(x))) shared.push(m[1] ? textOf(m[1]) : '');
+    }
+    for (const [name, data] of z) {
+      if (!name.startsWith('xl/worksheets/')) continue;
+      const x = td.decode(data), rows = [], rr = /<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g; let m;
+      while ((m = rr.exec(x))) {
+        const row = [], cr = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let c;
+        while (m[1] && (c = cr.exec(m[1]))) {
+          const ref = (c[1].match(/\br="([A-Z]+)\d+"/) || [])[1], ty = (c[1].match(/\bt="(\w+)"/) || [])[1];
+          let col = row.length;
+          if (ref) { col = 0; for (const ch of ref) col = col * 26 + ch.charCodeAt(0) - 64; col--; }
+          const v = ((c[2] || '').match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+          row[col] = ty === 's' ? shared[+v] ?? '' : ty === 'inlineStr' ? textOf(c[2] || '') : v != null ? unxml(v) : '';
+        }
+        rows.push(Array.from(row, v => v ?? ''));
+      }
+      sheets.push(rows);
+    }
+    return sheets;
+  }
+
+  /* ---------- 표를 쪽지로 ---------- */
+
+  const TIME = /일시|날짜|시간|시각/;
+  const COLS = [
+    ['date', ['일시', '날짜', '시간', 'date', 'datetime'], TIME],
+    ['files', ['첨부파일', '첨부', 'attachments'], /첨부/],
+    ['title', ['제목', 'title', 'subject'], /제목/],
+    ['room', ['대화방명', '대화방', 'room'], /대화방|채팅방/],
+    ['kind', ['구분', '유형', '종류', 'type'], /구분|유형|종류/],
+    ['to', ['받는사람', '받은사람', '수신자', '수신인', 'to'], /받는|받은|수신/],
+    ['from', ['보낸사람', '발신자', '발신인', '보낸이', 'from', 'sender'], /보낸|발신|작성자/],
+    ['body', ['내용', '본문', '메시지', 'message', 'content', 'body'], /내용|본문|메시지/],
+  ];
+  const norm = s => String(s ?? '').replace(/[\s_:]/g, '').toLowerCase();
+
+  function mapHeader(row) {
+    const h = row.map(norm), used = new Set(), m = {};
+    for (const [key, names, re] of COLS) {
+      const free = i => !used.has(i) && (key === 'date' || !TIME.test(h[i]));
+      let i = h.findIndex((x, k) => free(k) && names.includes(x));
+      if (i < 0) i = h.findIndex((x, k) => free(k) && re.test(x));
+      if (i >= 0) { m[key] = i; used.add(i); }
+    }
+    return m.date != null && m.from != null && m.body != null ? m : null;
+  }
+
+  function normDate(v) {
+    const s = String(v ?? '').trim();
+    if (/^\d{5}(\.\d+)?$/.test(s)) {
+      const d = new Date(Math.round((+s - 25569) * 86400) * 1000);
+      return d.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    const m = s.match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})(?:\D+?(\d{1,2})\s*[:시]\s*(\d{1,2})(?:\s*[:분]\s*(\d{1,2}))?)?/);
+    if (!m || +m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return '';
+    let hh = +(m[4] || 0);
+    if (/오후|pm/i.test(s) && hh < 12) hh += 12;
+    if (/오전|am/i.test(s) && hh === 12) hh = 0;
+    return `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(hh)}:${pad(m[5] || 0)}:${pad(m[6] || 0)}`;
+  }
+
+  function kindOf(v, fileName, isRoom) {
+    if (isRoom) return '대화';
+    for (const s of [String(v ?? ''), fileName]) {
+      if (/보낸|발신/.test(s)) return '보냄';
+      if (/받은|수신/.test(s)) return '받음';
+    }
+    return '쪽지';
+  }
+
+  function tableToRecords(rows, fileName) {
+    let m = null, at = -1;
+    for (let i = 0; i < Math.min(rows.length, 10) && !m; i++) { m = mapHeader(rows[i]); at = i; }
+    if (!m) return null;
+    const recs = []; let bad = 0;
+    for (let i = at + 1; i < rows.length; i++) {
+      const r = rows[i], get = k => (m[k] == null ? '' : String(r[m[k]] ?? '').trim());
+      const d = normDate(get('date')), b = get('body').replace(/\r\n?/g, '\n');
+      if (!d) { if (r.some(x => String(x).trim())) bad++; continue; }
+      recs.push({
+        k: kindOf(get('kind'), fileName, m.room != null && m.to == null), d, f: get('from'), t: get('to'), s: get('title'), b,
+        a: get('files').split(/[|\n]/).map(x => x.trim()).filter(Boolean), r: get('room'),
+      });
+    }
+    return { recs, bad };
+  }
+
+  /* ---------- 굿바이GOE가 풀어 둔 자료(SQLite) ---------- */
+
+  // 표를 앞에서부터 읽기만 한다. 고치거나 만드는 기능은 없다. 파일 형식: https://www.sqlite.org/fileformat2.html
+  function openSQLite(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const size = dv.getUint16(16) === 1 ? 65536 : dv.getUint16(16), room = size - u8[20];
+    if (dv.getUint32(24) === dv.getUint32(92) && u8.length < size * dv.getUint32(28)) throw new Error('unfinished');
+    const td = new TextDecoder({ 2: 'utf-16le', 3: 'utf-16be' }[dv.getUint32(56)] || 'utf-8');
+    const varint = (b, p) => {
+      let v = 0;
+      for (let i = 0; i < 8; i++) { const c = b[p++]; v = v * 128 + (c & 127); if (c < 128) return [v, p]; }
+      return [v * 256 + b[p++], p];
+    };
+
+    // 한 쪽에 다 들어가지 않는 긴 글은 이어지는 쪽을 따라가 붙인다
+    function payload(p, len) {
+      const max = room - 35;
+      if (len <= max) return u8.subarray(p, p + len);
+      const min = Math.floor(((room - 12) * 32) / 255) - 23, k = min + ((len - min) % (room - 4));
+      let n = k <= max ? k : min, next = dv.getUint32(p + n);
+      const out = new Uint8Array(len);
+      out.set(u8.subarray(p, p + n));
+      while (next && n < len) {
+        const at = (next - 1) * size;
+        out.set(u8.subarray(at + 4, at + 4 + Math.min(room - 4, len - n)), n);
+        n += room - 4; next = dv.getUint32(at);
+      }
+      return out;
+    }
+
+    const LEN = [0, 1, 2, 3, 4, 6, 8, 8, 0, 0, 0, 0];
+    function record(b, want) { // want: 칸 순서대로 적은 이름. 비어 있는 자리는 건너뛴다
+      let [end, p] = varint(b, 0), at = end, t;
+      const out = {};
+      for (let i = 0; p < end; i++) {
+        [t, p] = varint(b, p);
+        const n = t < 12 ? LEN[t] : Math.floor((t - 12) / 2);
+        if (want[i]) {
+          let v = '';
+          if (t >= 12) {
+            let e = at + n; // 본문 뒤에 붙은 서식(RTF)은 크기만 크고 쓰지 않으므로 풀지 않는다
+            if (want[i] === 'sContent') for (let j = at; j < at + n - 4; j++) if (b[j] === 123 && b[j + 1] === 82 && b[j + 2] === 84 && b[j + 3] === 70 && b[j + 4] === 125) { e = j; break; }
+            v = td.decode(b.subarray(at, e));
+          } else if (t === 7) v = String(new DataView(b.buffer, b.byteOffset + at, 8).getFloat64(0));
+          else if (t === 8 || t === 9) v = String(t - 8);
+          else if (n) { let x = b[at] > 127 ? b[at] - 256 : b[at]; for (let j = 1; j < n; j++) x = x * 256 + b[at + j]; v = String(x); }
+          out[want[i]] = v;
+        }
+        at += n;
+      }
+      return out;
+    }
+
+    function* walk(root, want) {
+      const todo = [root], seen = new Set();
+      while (todo.length) {
+        const no = todo.pop();
+        if (seen.has(no)) continue;
+        seen.add(no);
+        const base = (no - 1) * size, h = base + (no === 1 ? 100 : 0), n = dv.getUint16(h + 3);
+        if (u8[h] === 5) {
+          todo.push(dv.getUint32(h + 8));
+          for (let i = n - 1; i >= 0; i--) todo.push(dv.getUint32(base + dv.getUint16(h + 12 + i * 2)));
+        } else if (u8[h] === 13) {
+          for (let i = 0; i < n; i++) {
+            let len, p = base + dv.getUint16(h + 8 + i * 2);
+            [len, p] = varint(u8, p); [, p] = varint(u8, p);
+            yield record(payload(p, len), want);
+          }
+        } else throw new Error('broken');
+      }
+    }
+
+    const tables = new Map();
+    for (const t of walk(1, ['type', 'name', '', 'root', 'sql'])) if (t.type === 'table') tables.set(t.name, t);
+    return {
+      has: name => tables.has(name),
+      *rows(name, cols) {
+        const t = tables.get(name);
+        if (!t) return;
+        const all = people(t.sql.slice(t.sql.indexOf('(') + 1, t.sql.lastIndexOf(')'))).filter(c => !/^(primary|unique|check|foreign|constraint)\b/i.test(c)).map(c => c.match(/^["'`[]?([^\s"'`\]]+)/)[1]);
+        yield* walk(+t.root, all.map(c => (cols.includes(c) ? c : '')));
+      },
+    };
+  }
+
+  const isSQLite = u8 => u8.length >= 512 && new TextDecoder().decode(u8.subarray(0, 15)) === 'SQLite format 3';
+  const stampOf = s => (/^\d{14}/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)} ${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}` : normDate(s));
+  // 첨부 칸은 '이름\크기/이름\크기' 꼴이다. 보낸 파일은 이름 자리에 내 PC의 전체 위치가 들어 있어 마지막 이름만 쓴다
+  const attached = s => s.split('/').map(x => x.replace(/\\\d+$/, '').replace(/\{B_SLASH\}/g, '\\').replace(/\{COMMA\}/g, ',').split('\\').pop().trim()).filter(Boolean);
+  const said = s => s.replace(/^<FONT [^>]*>/, '')
+    .replace(/^<REPLY [^^]*\^([^^]*)\^([\s\S]*?)#%>/, (_, who, text) => `> ${who.trim()}: ${text.replace(/<FONT [^>]*>/g, '').replace(/\s+/g, ' ').trim()}\n`)
+    .replace(/^<REPLY [\s\S]*?#%>/, '');
+
+  function fromGoodbye(name, u8) {
+    let db;
+    try { db = openSQLite(u8); } catch (e) {
+      return { name, skip: e.message === 'unfinished' ? '굿바이GOE가 아직 자료를 여는 중입니다. 쪽지 목록이 보이면 다시 불러오세요.' : '파일이 손상되어 읽을 수 없습니다.' };
+    }
+    if (!db.has('tblMessage')) return { name, skip: '옛 메신저의 쪽지가 든 파일이 아닙니다. 파일 이름이 @Talk_plain.db인지 확인하세요.' };
+    const recs = [], rooms = new Map(), used = new Map(); let bad = 0;
+    const text = s => (s || '').replace(/\r\n?/g, '\n').trim();
+    for (const r of db.rows('tblMessage', ['sSenderName', 'sSenderPart', 'sDate', 'cIsSend', 'sSubject', 'sContent', 'sAttach', 'sAttachOriginal', 'sReceiverNames', 'sDeleted'])) {
+      if (r.sDeleted === 'Y') continue; // 옛 메신저에서 지운 쪽지는 옮기지 않는다
+      const d = stampOf(r.sDate), n = text(r.sSenderName), part = text(r.sSenderPart);
+      if (!d) { bad++; continue; }
+      recs.push({ k: r.cIsSend === 'Y' ? '보냄' : '받음', d, n, f: part ? `${n}(${part})` : n, t: text(r.sReceiverNames), s: text(r.sSubject), b: text((r.sContent || '').split('{RTF}')[0]), a: attached(r.sAttachOriginal || r.sAttach || ''), r: '' });
+    }
+    for (const r of db.rows('tblChatRoomInfo', ['sRoomId', 'sRoomName', 'sUserNames'])) {
+      const label = text(r.sRoomName) || text(r.sUserNames) || '이름 없는 대화방', no = (used.get(label) || 0) + 1;
+      used.set(label, no); rooms.set(r.sRoomId, no > 1 ? `${label} (${no})` : label);
+    }
+    for (const r of db.rows('tblChatContent', ['sRoomId', 'sTalkerName', 'sTalkDate', 'sTalkerContent', 'sOriginalFileName', 'sDeleted'])) {
+      if (r.sDeleted === 'Y') continue;
+      const d = stampOf(r.sTalkDate);
+      if (!d) { bad++; continue; }
+      recs.push({ k: '대화', d, f: text(r.sTalkerName), t: '', s: '', b: text(said(r.sTalkerContent || '')), a: attached(r.sOriginalFileName || ''), r: rooms.get(r.sRoomId) || '이름 없는 대화방' });
+    }
+    return { name: '굿바이GOE 자료', recs, bad, main: true };
+  }
+
+  async function readFile(name, u8, modified) {
+    const ext = (name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase();
+    if (isSQLite(u8)) return fromGoodbye(name, u8);
+    if (ext === 'bak' || ext === 'db') return { name, skip: '암호화된 백업 파일이라 여기서 바로 읽을 수 없습니다. 굿바이GOE에 로그인한 뒤 위의 단추로 불러오세요.' };
+    if (ext === 'txt') {
+      const b = decodeText(u8).replace(/\r\n?/g, '\n').trim();
+      if (!b) return { name, skip: '빈 파일입니다.' };
+      if (!/\d{1,2}:\d{2}/.test(b)) return { name, skip: '대화 시각이 없어 대화 기록이 아닌 것으로 보고 건너뛰었습니다.' };
+      const d = normDate((b.match(/\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}/) || [])[0]) || normDate(new Date(modified || Date.now()).toLocaleString('sv'));
+      return { name, recs: [{ k: '대화', d, f: '', t: '', s: '', b, a: [], r: name.replace(/\.txt$/i, ''), raw: 1 }], bad: 0 };
+    }
+    if (ext !== 'csv' && ext !== 'xlsx') return { name, skip: 'CSV, 엑셀(xlsx), 텍스트 파일만 읽습니다.' };
+    const tables = ext === 'csv' ? [parseCSV(decodeText(u8))] : await parseXLSX(u8);
+    const got = tables.map(t => tableToRecords(t, name)).filter(Boolean);
+    if (!got.length) return { name, skip: '쪽지 내용이 없는 표라서 건너뛰었습니다.' };
+    return { name, recs: got.flatMap(g => g.recs), bad: got.reduce((n, g) => n + g.bad, 0) };
+  }
+
+  // 같은 쪽지가 여러 파일에 들어 있으면 한 번만. 한 파일 안에서 진짜로 두 번 온 쪽지는 두 번 다 남긴다.
+  // CSV로 뽑으면 <안내>처럼 꺾쇠로 감싼 글이 지워지기도 하므로, 견줄 때는 그 부분과 빈칸을 빼고 본다. 수가 같으면 앞에 있는 목록을 쓴다.
+  const same = b => b.replace(/^> .*\n/, '').replace(/<[^<>]*>/g, '').replace(/\s+/g, '');
+  function merge(lists) {
+    const best = new Map();
+    for (const recs of lists) {
+      const seen = new Map();
+      for (const r of recs) {
+        const key = [r.k, r.d, r.n ?? r.f, r.r, r.s, same(r.b)].join('\u0001');
+        if (!seen.has(key)) seen.set(key, []);
+        seen.get(key).push(r);
+      }
+      for (const [key, v] of seen) if (v.length > (best.get(key)?.length || 0)) best.set(key, v);
+    }
+    return [...best.values()].flat().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  }
+
+  /* ---------- 공용 ---------- */
+
+  const schoolYear = d => (+d.slice(5, 7) >= 3 ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+  const people = s => { // 괄호 안의 쉼표는 나누지 않는다
+    const out = []; let cur = '', dep = 0;
+    for (const ch of s) {
+      if (ch === '(') dep++; else if (ch === ')') dep = Math.max(0, dep - 1);
+      if (ch === ',' && !dep) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    return [...out, cur].map(x => x.trim()).filter(Boolean);
+  };
+  const maskPrivate = s => s
+    .replace(/(?<!\d)\d{6}[ ]?[-–]?[ ]?[1-8]\d{6}(?!\d)/g, '******-*******')
+    .replace(/(?<!\d)(01[016789])[-–. )]*\d{3,4}[-–. ]*\d{4}(?!\d)/g, '$1-****-****')
+    .replace(/[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g, '***@$1');
+  const headline = r => r.s || (r.b.split('\n').find(l => l.trim()) || '(내용 없음)').trim().slice(0, 40);
+
+  /* ---------- Word 문서 ---------- */
+
+  const clean = s => s
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+  const esc = s => clean(s).replace(/\t/g, '  ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const para = (style, text) =>
+    `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}<w:r><w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const style = (id, name, ppr, rpr, extra = '') =>
+    `<w:style w:type="paragraph" ${extra}w:styleId="${id}"><w:name w:val="${name}"/>${id === 'Normal' ? '' : '<w:basedOn w:val="Normal"/>'}<w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`;
+  const STYLES = `${XML}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="맑은 고딕" w:hAnsi="맑은 고딕" w:eastAsia="맑은 고딕"/><w:sz w:val="20"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault></w:docDefaults>`
+    + style('Normal', 'Normal', '<w:spacing w:after="40" w:line="288" w:lineRule="auto"/>', '', 'w:default="1" ')
+    + style('Title', 'Title', '<w:spacing w:after="80"/>', '<w:b/><w:sz w:val="36"/>')
+    + style('Heading1', 'heading 1', '<w:keepNext/><w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="A9C9B1"/></w:pBdr><w:spacing w:before="280" w:after="20"/><w:outlineLvl w:val="0"/>', '<w:b/><w:sz w:val="23"/>')
+    + style('Meta', 'Meta', '<w:keepNext/><w:spacing w:after="80"/>', '<w:color w:val="5B6F64"/><w:sz w:val="18"/>')
+    + '</w:styles>';
+  const PKG = [
+    ['[Content_Types].xml', `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['word/styles.xml', STYLES],
+  ];
+
+  const stamp = d => `${d.slice(0, 10)} (${WD[new Date(d.slice(0, 10) + 'T00:00:00').getDay()]}) ${d.slice(11, 16)}`;
+  const names = s => { const p = people(s); return p.length > 5 ? `${p.slice(0, 5).join(', ')} 외 ${p.length - 5}명` : p.join(', '); };
+
+  function messageXML(r, hide) {
+    if (r.raw) return r.b.split('\n').map(l => para('', hide(l))).join('');
+    const meta = [r.f && `보낸사람: ${r.f}`, r.t && `받는사람: ${names(r.t)}`, r.a.length && `첨부: ${r.a.join(', ')}`].filter(Boolean).join(' / ');
+    const body = r.b.replace(/\n{3,}/g, '\n\n').split('\n').map(l => para('', hide(l))).join('');
+    if (r.k === '대화') return para('Meta', `${stamp(r.d)}  ${r.f}${r.a.length ? `  첨부: ${r.a.join(', ')}` : ''}`) + body;
+    return para('Heading1', `${stamp(r.d)} [${r.k}] ${hide(headline(r))}`) + para('Meta', hide(meta)) + body;
+  }
+
+  const docx = (title, intro, recs, hide) => zip([...PKG.map(([name, data]) => ({ name, data })), {
+    name: 'word/document.xml',
+    data: `${XML}<w:document ${W}><w:body>${para('Title', title)}${para('Meta', intro)}${recs.map(r => messageXML(r, hide)).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+  }]);
+
+  /* ---------- 묶기 ---------- */
+
+  const LIMIT = 80000; // 문서 하나의 글자 수. 코파일럿이 파일 하나를 요약하기 쉽게 나눈다.
+  const weight = r => r.b.length + r.s.length + 160;
+
+  // 브리티로 옮길 것만 고른다
+  function select(recs, opt = {}) {
+    const words = (opt.exclude || []).map(w => w.toLowerCase());
+    return recs.filter(r => {
+      if (r.k === '대화' ? opt.chats === false : opt.groupOnly && people(r.t).length < 5) return false;
+      if (!words.length) return true;
+      const hay = [r.s, r.b, r.r, ...r.a].join('\n').toLowerCase();
+      return !words.some(w => hay.includes(w));
+    });
+  }
+
+  function plan(recs) {
+    const docs = [], months = new Map(), rooms = new Map();
+    for (const r of recs) {
+      if (r.k === '대화') { (rooms.get(r.r) || rooms.set(r.r, []).get(r.r)).push(r); continue; }
+      const m = r.d.slice(0, 7);
+      (months.get(m) || months.set(m, []).get(m)).push(r);
+    }
+    const split = list => {
+      const parts = [[]]; let size = 0;
+      for (const r of list) {
+        if (size && size + weight(r) > LIMIT) { parts.push([]); size = 0; }
+        parts[parts.length - 1].push(r); size += weight(r);
+      }
+      return parts;
+    };
+    for (const [m, list] of [...months].sort()) {
+      const parts = split(list);
+      parts.forEach((p, i) => {
+        const no = parts.length > 1 ? ` ${i + 1}` : '', cnt = k => p.filter(r => r.k === k).length;
+        docs.push({
+          path: `${m} 업무쪽지${no}.docx`, recs: p,
+          title: `${+m.slice(0, 4)}년 ${+m.slice(5)}월 업무 쪽지${no && ` (${i + 1}/${parts.length})`}`,
+          intro: `옛 GOE메신저에서 옮긴 기록입니다. ${p[0].d.slice(0, 10)}부터 ${p[p.length - 1].d.slice(0, 10)}까지 받은 쪽지 ${cnt('받음')}통, 보낸 쪽지 ${cnt('보냄')}통${cnt('쪽지') ? `, 그 밖의 쪽지 ${cnt('쪽지')}통` : ''}.`,
+        });
+      });
+    }
+    const taken = new Set();
+    for (const [room, list] of rooms) {
+      const base = (clean(room).replace(/[\\/:*?"<>|\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || '이름 없는 대화방').replace(/[. ]+$/, '');
+      split(list).forEach((p, i, all) => {
+        let name = base + (all.length > 1 ? ` ${i + 1}` : ''), n = 2;
+        while (taken.has(name)) name = `${base} (${n++})`;
+        taken.add(name);
+        docs.push({ path: `대화방 ${name}.docx`, recs: p, title: `대화방: ${room || '이름 없음'}`, intro: '옛 GOE메신저에서 옮긴 대화입니다.' });
+      });
+    }
+    return docs;
+  }
+
+  /* ---------- 브리티 대화에 붙여 넣을 묶음 ---------- */
+
+  // 브리티의 대화 메시지는 10,000자까지 들어간다. 입력창이 빈 줄을 다르게 셀 수 있어 여유를 둔다
+  const ROOM = 9500, TITLE = 80;
+  const QUOTE = /^-{5,}\s*원본\s*메시지\s*-{5,}$/, FROM = /^발\s*신\s*자\s*:\s*/, WHEN = /^발\s*신\s*시\s*간\s*:\s*/;
+  const bare = t => t.replace(/\s+/g, '');
+  const tidy = t => clean(t).replace(/[ \t\u00a0\u3000]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{2,}/g, '\n').trim();
+  const short = d => `${+d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}(${WD[new Date(d.slice(0, 10) + 'T00:00:00').getDay()]}) ${d.slice(11, 16)}`;
+
+  // 답장에는 앞서 오간 쪽지가 통째로 딸려 온다. 같은 달 묶음에 이미 들어간 글은 빼고, 처음 나오는 글은 남긴다
+  function unquote(body, seen) {
+    const blocks = [{ text: [] }];
+    for (const l of tidy(body).split('\n')) {
+      const b = blocks.at(-1);
+      if (QUOTE.test(l)) blocks.push({ from: '', at: '', text: [] });
+      else if (blocks.length > 1 && !b.text.length && !b.from && FROM.test(l)) b.from = l.replace(FROM, '');
+      else if (blocks.length > 1 && !b.text.length && !b.at && WHEN.test(l)) b.at = l.replace(WHEN, '');
+      else b.text.push(l);
+    }
+    return blocks.map((b, i) => {
+      const text = b.text.join('\n'), key = bare(text), again = seen.has(key), d = normDate(b.at);
+      if (key) seen.add(key);
+      if (!i) return text;
+      const who = [b.from, d ? short(d) : b.at].filter(Boolean).join(' ');
+      if (key && !again) return `[원본${who && `: ${who}`}]\n${text}`;
+      return i === 1 && who ? `(답장한 쪽지: ${who})` : '';
+    }).filter(Boolean).join('\n');
+  }
+
+  // 한 묶음에 다 들어가지 않는 글은 줄이 바뀌는 곳에서 나눈다
+  function cut(head, text, room) {
+    if (head.length > 300) head = `${head.slice(0, 299)}…`;
+    const out = [], more = `${head} (이어짐)`;
+    for (let rest = text, h = head; ; h = more) {
+      const max = room - h.length - 1;
+      if (rest.length <= max) { out.push(rest ? `${h}\n${rest}` : h); return out; }
+      let at = rest.lastIndexOf('\n', max);
+      if (at < max / 2) at = rest.lastIndexOf(' ', max);
+      if (at < max / 2) { at = max; if (/[\ud800-\udbff]/.test(rest[at - 1])) at--; }
+      out.push(`${h}\n${rest.slice(0, at)}`); rest = rest.slice(at).trimStart();
+    }
+  }
+
+  // 달마다 따로 묶는다. 첫 줄은 브리티의 검색 결과에 보이는 유일한 줄이라, 언제 쪽지인지 적는다
+  function bundles(recs, opt = {}) {
+    const hide = opt.mask === false ? s => s : maskPrivate, months = new Map(), out = [];
+    for (const r of select(recs, opt)) { const m = r.d.slice(0, 7); (months.get(m) || months.set(m, []).get(m)).push(r); }
+    for (const [month, list] of [...months].sort()) {
+      const seen = new Set(), talks = new Map(), items = [];
+      for (const r of list) {
+        const files = r.a.length ? `\n첨부: ${r.a.join(', ')}` : '';
+        if (r.raw) { items.push({ d: r.d, n: 0, c: 1, head: `● 대화방 '${r.r}'`, text: tidy(r.b) }); continue; }
+        if (r.k === '대화') { // 한 방에서 하루 동안 나눈 말을 하나로 모은다
+          const key = `${r.r}\u0001${r.d.slice(0, 10)}`, line = tidy(`${r.f} ${r.d.slice(11, 16)}\n${r.b}${files}`), t = talks.get(key);
+          if (t) { t.text += `\n${line}`; t.c++; continue; }
+          const it = { d: r.d, n: 0, c: 1, head: `● ${short(r.d)} 대화방 '${tidy(r.r)}'`, text: line };
+          talks.set(key, it); items.push(it); continue;
+        }
+        const subject = r.s && !bare(r.b).startsWith(bare(r.s).replace(/[.…]+$/, '')) ? `${tidy(r.s)}\n` : '';
+        const who = r.k === '보냄' ? `보냄, 받는사람 ${names(r.t)}` : r.f;
+        items.push({ d: r.d, n: 1, c: 0, head: `■ ${short(r.d)} ${tidy(who).replace(/\n/g, ' ')}`, text: tidy(subject + unquote(r.b, seen) + files) });
+      }
+      const parts = [];
+      for (const it of items) cut(it.head, hide(it.text), ROOM - TITLE).forEach((piece, i) => {
+        let p = parts.at(-1);
+        if (!p || p.size + piece.length + 2 > ROOM - TITLE) parts.push(p = { size: 0, body: [], n: 0, c: 0, from: it.d, to: it.d });
+        p.body.push(piece); p.size += piece.length + 2; p.to = it.d;
+        if (!i) { p.n += it.n; p.c += it.c; }
+      });
+      parts.forEach((p, i) => {
+        const a = +p.from.slice(8, 10), b = +p.to.slice(8, 10), of = parts.length;
+        const title = `옛쪽지 ${+month.slice(0, 4)}년 ${+month.slice(5)}월 ${a}일${b > a ? `~${b}일` : ''}${of > 1 ? ` (${i + 1}/${of})` : ''}`;
+        out.push({ month, no: i + 1, of, n: p.n, c: p.c, title, text: `${title}\n\n${p.body.join('\n\n')}` });
+      });
+    }
+    return out;
+  }
+
+  /* ---------- 압축 ---------- */
+
+  const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+  const crc32 = u8 => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+
+  async function zip(files) {
+    const now = new Date(), parts = [], central = [];
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    let off = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), raw = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      let data = f.store ? raw : await deflateRaw(raw);
+      const method = !f.store && data.length < raw.length ? 8 : 0;
+      if (!method) data = raw;
+      const h = new DataView(new ArrayBuffer(26));
+      [[0, 20], [2, 0x0800], [4, method], [6, time], [8, date], [22, name.length], [24, 0]].forEach(([o, v]) => h.setUint16(o, v, true));
+      h.setUint32(10, crc32(raw), true); h.setUint32(14, data.length, true); h.setUint32(18, raw.length, true);
+      const mid = new Uint8Array(h.buffer), tail = new DataView(new ArrayBuffer(14));
+      tail.setUint32(10, off, true);
+      parts.push(new Uint8Array([0x50, 0x4b, 3, 4]), mid, name, data);
+      central.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0]), mid, new Uint8Array(tail.buffer), name);
+      off += 30 + name.length + data.length;
+    }
+    const size = central.reduce((n, c) => n + c.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, off, true);
+    const all = [...parts, ...central, new Uint8Array(end.buffer)], out = new Uint8Array(off + size + 22);
+    let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+
+  const DRIVE = '옛 쪽지 보관함';
+  async function build(recs, opt, tick = () => {}) {
+    const docs = plan(select(recs, opt)), hide = opt.mask === false ? s => s : maskPrivate, files = [];
+    for (let i = 0; i < docs.length; i++) {
+      files.push({ name: `${DRIVE}/${docs[i].path}`, data: await docx(docs[i].title, docs[i].intro, docs[i].recs, hide), store: true });
+      await tick(i + 1, docs.length);
+    }
+    return { zip: await zip(files), docs: docs.length, messages: docs.reduce((n, d) => n + d.recs.length, 0) };
+  }
+
+  return { openSQLite, decodeText, parseCSV, parseXLSX, normDate, mapHeader, readFile, merge, schoolYear, people, maskPrivate, headline, stamp, select, plan, bundles, docx, zip, unzip, build, DRIVE };
+})();
+
+(async () => {
+  'use strict';
+  if (window.top !== window) return; // 다른 사이트가 이 화면을 끼워 넣어 쓰지 못하게 한다
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const num = n => n.toLocaleString('ko-KR');
+  const rest = () => new Promise(r => setTimeout(r, 30)); // 화면이 그려질 틈을 준다
+
+  /* ---------- 보관: 이 PC의 브라우저 저장소에만 둔다 ---------- */
+
+  const KEEP = location.protocol === 'https:' || location.hostname === 'localhost'; // 파일로 연 미리 보기에서는 저장하지 않는다
+  const box = (mode, work) => new Promise((ok, no) => {
+    const q = indexedDB.open('old-notes', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('box');
+    q.onerror = () => no(q.error);
+    q.onsuccess = () => {
+      const db = q.result, t = db.transaction('box', mode), r = work(t.objectStore('box'));
+      t.oncomplete = () => { db.close(); ok(r.result); };
+      t.onabort = () => { db.close(); no(t.error); };
+    };
+  });
+  const get = key => box('readonly', s => s.get(key));
+  const put = (key, v) => box('readwrite', s => s.put(v, key));
+  const through = (data, way) => new Response(new Blob([data]).stream().pipeThrough(way));
+
+  let recs = [], all = [], when0 = 0;
+  async function save() {
+    const gz = await through(JSON.stringify(recs), new CompressionStream('gzip')).arrayBuffer();
+    await put('notes', { v: 1, at: when0, n: recs.length, gz });
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  async function restore() {
+    const kept = await get('notes');
+    if (!kept) return false;
+    recs = JSON.parse(await through(kept.gz, new DecompressionStream('gzip')).text()); when0 = kept.at;
+    return recs.length > 0;
+  }
+
+  /* ---------- 불러오기 ---------- */
+
+  // 웹 화면은 파일을 스스로 열 수 없다. 굿바이GOE가 쪽지를 풀어 두는 위치를 복사해 놓고 파일 창을 열어, 붙여 넣기만 하면 되게 한다
+  const PLAIN = '%LOCALAPPDATA%\\Packages\\suakii.GoodByeGOE_27hha84rknqmm\\LocalCache\\Local\\GoodByeGOE\\@Talk_plain.db';
+  $('path').textContent = PLAIN;
+  const setErr = t => { $('err').textContent = t || ''; $('err').hidden = !t; if (t && $('start').hidden) say(t); };
+  const say = t => { $('said').textContent = t || ''; $('said').hidden = !t; };
+  async function copy(text) {
+    const t = el('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    if (ok) return true;
+    try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+  }
+  let pulling = false;
+  async function pull() { // 창이 먼저 뜨면 복사가 막히므로 복사를 끝낸 뒤 연다
+    setErr('');
+    if (!(await copy(PLAIN))) { $('help').open = true; setErr("위치를 복사하지 못했습니다. '붙여 넣어지지 않을 때'의 글을 직접 복사해 주세요."); return; }
+    pulling = true; $('file').click();
+  }
+  $('pull').onclick = pull;
+  $('again').onclick = () => { $('manage').open = false; say('파일 창에서 Ctrl + V를 누른 다음 Enter를 누르세요.'); pull(); };
+  $('pick').onclick = () => { pulling = false; $('file').click(); };
+  $('copyPath').onclick = async () => { $('copyPath').textContent = (await copy(PLAIN)) ? '복사했습니다' : '복사하지 못했습니다'; setTimeout(() => { $('copyPath').textContent = '복사'; }, 1600); };
+  $('file').addEventListener('cancel', () => {
+    say('');
+    if (pulling) setErr('파일이나 경로를 찾을 수 없다고 나왔다면, 굿바이GOE에 로그인해 쪽지 목록이 보이는지 확인하고 다시 눌러 주세요.');
+  });
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    $('pull').disabled = true; $('pull').textContent = '읽는 중입니다'; say($('start').hidden ? '읽는 중입니다.' : ''); await rest();
+    try {
+      const got = await Core.readFile(f.name, new Uint8Array(await f.arrayBuffer()), f.lastModified);
+      if (!got.recs?.length) setErr(got.skip || '읽을 쪽지가 없습니다.');
+      else {
+        const before = recs.length;
+        recs = Core.merge(before ? [got.recs, recs] : [got.recs]); when0 = Date.now();
+        let kept = KEEP;
+        if (KEEP) try { await save(); } catch { kept = false; }
+        setErr(''); show();
+        const more = !before ? `${num(recs.length)}개를 불러왔습니다.` : recs.length > before ? `새 쪽지 ${num(recs.length - before)}개를 더해 모두 ${num(recs.length)}개입니다.` : `새로 들어온 쪽지가 없습니다. 모두 ${num(recs.length)}개입니다.`;
+        say(kept ? `${more} 이 PC에 저장했으니 다음부터는 탭을 누르면 바로 열립니다.` : `${more} 저장하지 않아 창을 닫으면 사라집니다.`);
+      }
+    } catch { setErr('파일을 읽지 못했습니다. 굿바이GOE가 파일을 쓰는 중일 수 있으니 잠시 뒤 다시 불러오세요.'); }
+    e.target.value = ''; $('pull').disabled = false; $('pull').textContent = '쪽지 불러오기';
+  };
+
+  let sure;
+  $('wipe').onclick = async () => { // 두 번 눌러야 지운다
+    const b = $('wipe');
+    if (!sure) { b.textContent = '한 번 더 누르면 지웁니다'; b.className = 'sure'; sure = setTimeout(calm, 4000); return; }
+    calm();
+    if (KEEP) await new Promise(r => { const q = indexedDB.deleteDatabase('old-notes'); q.onsuccess = q.onerror = q.onblocked = r; });
+    location.reload();
+  };
+  const calm = () => { clearTimeout(sure); sure = 0; $('wipe').textContent = '이 PC에서 지우기'; $('wipe').className = ''; };
+  $('manage').ontoggle = () => { if (!$('manage').open) calm(); };
+  document.addEventListener('pointerdown', e => { if (!$('manage').contains(e.target)) $('manage').open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('manage').open = false; $('view').classList.remove('reading'); } });
+
+  /* ---------- 보기 ---------- */
+
+  const WD = '일월화수목금토', day = d => { const [y, m, dd] = d.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, dd); };
+  const when = d => `${d.slice(0, 10)} (${WD[day(d).getDay()]}) ${d.slice(11, 16)}`;
+  const now = new Date(), near = y => { const c = +new Date(y, now.getMonth(), now.getDate()); return r => Math.abs(day(r.d) - c) <= 14 * 864e5; };
+  const S = { q: '', words: [], kind: '', month: '', around: false };
+  let aroundYear = 0, shown = [], drawn = 0, current = null;
+
+  // 찾은 낱말은 표시하고 웹 주소는 누를 수 있게 한다
+  function fill(node, text) {
+    const w = S.words.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const re = new RegExp(`(https?://[^\\s<>"'）)]+)${w.length ? `|(${w.join('|')})` : ''}`, 'gi');
+    let p = 0, m;
+    while ((m = re.exec(text))) {
+      node.append(text.slice(p, m.index)); p = re.lastIndex;
+      if (m[1] && node.tagName !== 'SPAN') { const a = el('a', '', m[1]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; node.append(a); } else node.append(m[1] ? m[1] : el('mark', '', m[0]));
+    }
+    node.append(text.slice(p));
+    return node;
+  }
+  const flat = s => s.replace(/\s+/g, ' ').trim();
+  const title = r => r.s || (r.k === '대화' ? r.r || '대화방' : flat(r.b).slice(0, 60)) || '(내용 없음)';
+  const snippet = r => { const t = flat(r.b), at = S.words.length ? t.toLowerCase().indexOf(S.words[0]) : 0; return at > 24 ? '…' + t.slice(at - 20, at + 60) : t.slice(0, 80); };
+
+  function more() {
+    const frag = document.createDocumentFragment();
+    for (const r of shown.slice(drawn, drawn + 100)) {
+      const b = el('button', 'item'), p = Core.people(r.t);
+      if (r === current) b.setAttribute('aria-current', 'true');
+      b.append(el('span', 'who', `${when(r.d)}  ${r.k === '보냄' ? `받는사람 ${p[0] || ''}${p.length > 1 ? ` 외 ${p.length - 1}명` : ''}` : r.f}`), fill(el('span', 'ttl'), title(r)), fill(el('span', 'bit'), snippet(r)));
+      b.onclick = () => { open(r); document.querySelector('.item[aria-current]')?.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); $('view').classList.add('reading'); };
+      frag.append(b);
+    }
+    drawn += 100; $('items').append(frag);
+  }
+  $('list').onscroll = e => { const t = e.currentTarget; if (drawn < shown.length && t.scrollTop + t.clientHeight > t.scrollHeight - 600) more(); };
+  $('list').onkeydown = e => {
+    const step = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key], to = step && e.target[step];
+    if (to?.classList.contains('item')) { e.preventDefault(); to.focus(); to.click(); }
+  };
+
+  function open(r) {
+    current = r; remember();
+    const pane = $('read'); pane.replaceChildren(); pane.scrollTop = 0;
+    if (!r) { pane.append(el('p', 'empty', '왼쪽에서 쪽지를 고르면 내용이 여기에 나옵니다.')); return; }
+    const back = el('button', '', '목록 보기'); back.id = 'back'; back.onclick = () => $('view').classList.remove('reading');
+    const dl = el('dl'), row = (k, v) => { if (v) dl.append(el('dt', '', k), fill(el('dd'), v)); }, chat = r.k === '대화' && r.f;
+    row('날짜', chat ? when(r.d).slice(0, 14) : when(r.d));
+    if (!chat) { const p = Core.people(r.t); row('보낸사람', r.f); row('받는사람', p.length > 12 ? `${p.slice(0, 12).join(', ')} 외 ${p.length - 12}명` : p.join(', ')); row('첨부 이름', [...new Set(r.a)].join('\n')); }
+    const lines = chat ? all.filter(x => x.k === '대화' && x.r === r.r && x.d.slice(0, 10) === r.d.slice(0, 10)).reverse() : null;
+    const take = el('button', 'copy', '내용 복사');
+    take.onclick = async () => { take.textContent = (await copy(lines ? lines.map(x => `[${x.d.slice(11, 16)}] ${x.f}: ${x.b}`).join('\n') : r.b)) ? '복사했습니다' : '복사하지 못했습니다'; setTimeout(() => { take.textContent = '내용 복사'; }, 1600); };
+    pane.append(back, fill(el('h2'), title(r)), dl, take);
+    const text = el('div', 'text'); pane.append(text);
+    if (!lines) { fill(text, r.b); return; }
+    for (const x of lines) {
+      const l = el('div', x === r ? 'line on' : 'line'); l.append(el('time', '', x.d.slice(11, 16)), el('b', '', x.f)); fill(l, x.b);
+      if (x.a.length) l.append(` [첨부 이름: ${x.a.join(', ')}]`);
+      text.append(l);
+    }
+    text.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function draw() {
+    const inAround = near(aroundYear);
+    const base = all.filter(r => (!S.kind || r.k === S.kind) && (!S.around || inAround(r)) && S.words.every(w => r.hay.includes(w)));
+    const per = new Map(); for (const r of base) per.set(r.d.slice(0, 7), (per.get(r.d.slice(0, 7)) || 0) + 1);
+    if (S.month && !per.has(S.month)) S.month = '';
+    const pickMonth = $('month'); pickMonth.replaceChildren(new Option(`모든 달 (${num(base.length)})`, ''));
+    let group; for (const [m, n] of per) { const y = `${m.slice(0, 4)}년`; if (group?.label !== y) { group = el('optgroup'); group.label = y; pickMonth.append(group); } group.append(new Option(`${m.slice(0, 4)}년 ${+m.slice(5)}월 (${num(n)})`, m)); }
+    pickMonth.value = S.month; pickMonth.classList.toggle('on', !!S.month);
+    shown = S.month ? base.filter(r => r.d.startsWith(S.month)) : base;
+    drawn = 0; $('items').replaceChildren(); $('list').scrollTop = 0; more();
+    $('count').textContent = shown.length ? `${num(shown.length)}개` : '찾은 쪽지가 없습니다. 낱말을 줄이거나 종류를 전체로 바꿔 보세요.';
+    for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.dataset.k === S.kind);
+    $('around').setAttribute('aria-pressed', S.around);
+    remember();
+  }
+  const setWords = q => { S.q = q; S.words = [...new Set(q.toLowerCase().split(/\s+/).filter(Boolean))]; };
+  let timer; $('q').oninput = e => { clearTimeout(timer); timer = setTimeout(() => { setWords(e.target.value); say(''); $('view').classList.remove('reading'); draw(); if (current) open(current); }, 160); };
+  $('month').onchange = e => { S.month = e.target.value; draw(); };
+  $('around').onclick = () => { S.around = !S.around; S.month = ''; draw(); };
+
+  // 브리티는 다른 탭으로 옮기면 이 화면을 닫는다. 돌아왔을 때 보던 자리를 이어 보여 준다
+  const keyOf = r => [r.k, r.d, r.f, r.s, r.b.length].join('|');
+  let later; function remember() { if (!KEEP) return; clearTimeout(later); later = setTimeout(() => put('view', { t: Date.now(), q: S.q, kind: S.kind, month: S.month, around: S.around, key: current ? keyOf(current) : '' }).catch(() => {}), 200); }
+
+  function show(last) {
+    all = recs.map(r => ({ ...r, hay: [r.s, r.b, r.f, r.t, r.r, ...r.a].join('\n').toLowerCase() })).reverse(); current = null;
+    aroundYear = now.getFullYear() - 1; const oldest = +(all.at(-1)?.d.slice(0, 4) || 0);
+    while (aroundYear >= oldest && !all.some(near(aroundYear))) aroundYear--;
+    $('around').hidden = aroundYear < oldest; $('around').textContent = aroundYear === now.getFullYear() - 1 ? '작년 이맘때' : `${aroundYear}년 이맘때`; $('around').title = '오늘 날짜의 앞뒤 2주';
+    $('kinds').replaceChildren();
+    for (const [k, label] of [['', '전체'], ['받음', '받은 쪽지'], ['보냄', '보낸 쪽지'], ['대화', '대화방']]) {
+      if (k && !all.some(r => r.k === k)) continue;
+      const b = el('button', '', label); b.dataset.k = k; b.onclick = () => { S.kind = k; draw(); }; $('kinds').append(b);
+    }
+    $('info').textContent = `${num(all.length)}개, ${new Date(when0).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}에 불러왔습니다.${KEEP ? '' : ' 미리 보기라 저장하지 않습니다.'}`;
+    if (last && Date.now() - last.t < 30 * 60e3) { setWords(last.q); $('q').value = last.q; S.kind = last.kind; S.month = last.month; S.around = last.around; }
+    const seen = last?.key && all.find(r => keyOf(r) === last.key);
+    $('start').hidden = true; $('view').hidden = false;
+    if (seen) current = seen;
+    draw(); open(seen || null); $('view').classList.toggle('reading', false);
+    document.querySelector('.item[aria-current]')?.scrollIntoView({ block: 'nearest' });
+    document.body.dataset.ready = all.length;
+  }
+
+  if (!KEEP) $('where').textContent = '미리 보기입니다. 불러온 쪽지는 저장하지 않으며, 창을 닫으면 사라집니다.';
+  if (typeof CompressionStream === 'undefined') { $('start').hidden = false; $('pull').disabled = true; setErr('이 프로그램의 판이 오래되어 쓸 수 없습니다. 브리티를 최신 판으로 올려 주세요.'); document.body.dataset.ready = 0; return; }
+  let kept = false; if (KEEP) try { kept = await restore(); } catch { /* 저장소가 막혀 있으면 처음 화면을 보여 준다 */ }
+  if (kept) show(await get('view').catch(() => null)); else { $('start').hidden = false; document.body.dataset.ready = 0; }
+})();
+</script>
+</body>
+</html>
