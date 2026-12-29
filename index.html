@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4EkkwFNrddReI+8qGz8V5eBgtDfikMzikikMWMoMdII='; style-src 'sha256-Dy4DzY3HDro6fj9o0sjyA+e6UA4DIPJyNR5VlNmW3Ys='; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pD2SAE9QH0KKOtBuyHfeWtrEa9oQ1ZCtmGAS7zilwaM='; style-src 'sha256-tKF7NopDOYSk3WLRvX5uf3lCH9IDvL6Ll7XbGx4rtXU='; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -43,12 +43,29 @@ kbd { padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; font:
 .main { height: 44px; padding: 0 26px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; }
 .main:disabled { opacity: .6; cursor: progress; }
 #err { margin-top: 16px; padding: 10px 14px; border-radius: 10px; background: #fdeceb; color: #9c1c13; }
-#where { margin-top: 22px; color: var(--soft); font-size: 13px; }
+.go { display: flex; flex-wrap: wrap; gap: 8px; }
+#moved { height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; }
+#moved:hover { background: var(--field); }
+#where, #new { margin-top: 22px; color: var(--soft); font-size: 13px; }
+#new { margin-top: 8px; }
 #help { margin-top: 14px; font-size: 13px; }
 #help p { margin: 8px 0; }
 #path { padding: 8px 10px; border-radius: 8px; background: var(--field); word-break: break-all; }
 #help button { height: 30px; padding: 0 12px; border-radius: 8px; background: var(--field); }
 #help button:hover { background: var(--hover); }
+
+/* 비밀번호를 묻는 창 */
+#lock { width: min(430px, calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 22px 24px 20px; border: 0; border-radius: 18px; background: var(--bg); color: inherit; box-shadow: var(--lift); }
+#lock::backdrop { background: rgba(20, 22, 30, .38); }
+#lock h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; line-height: 1.35; letter-spacing: -.025em; }
+#lock p { margin: 0 0 16px; color: var(--soft); font-size: 13.5px; text-wrap: pretty; }
+#lock label { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13.5px; }
+#lock label span { flex: 0 0 56px; color: var(--soft); }
+#lock input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#lock #lockE { margin: 12px 0 0; padding: 8px 12px; border-radius: 10px; background: #fdeceb; color: #9c1c13; }
+#lock form > div { display: flex; justify-content: flex-end; gap: 6px; margin-top: 18px; }
+#lock div button { height: 40px; padding: 0 18px; border-radius: 11px; }
+#lock div button:first-child:hover { background: var(--field); }
 
 /* 찾기 화면: 왼쪽 메뉴, 위쪽 검색창, 아래에 목록과 내용 */
 #view { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); height: 100%; overflow: clip; }
@@ -245,14 +262,16 @@ a:hover .bub g .l4, a:focus-visible .bub g .l4 { animation-delay: .37s; }
       <li>굿바이GOE를 열고 로그인합니다. 쪽지 목록이 보이면 됩니다.</li>
       <li>아래 단추를 누르고, 열린 파일 창에서 <kbd>Ctrl</kbd> + <kbd>V</kbd>를 누른 다음 <kbd>Enter</kbd>를 누릅니다.</li>
     </ol>
-    <button id="pull" class="main">쪽지 불러오기</button>
+    <div class="go"><button id="pull" class="main">쪽지 불러오기</button> <button id="moved">옮겨 온 파일 열기</button></div>
     <p id="err" role="alert" hidden></p>
     <p id="where">쪽지는 이 PC 안에만 저장됩니다. 인터넷으로 보내지 않고, 같은 채널의 다른 사람에게도 보이지 않습니다. 여럿이 함께 쓰는 PC에서는 불러오지 마세요.</p>
+    <p id="new">PC를 바꿨다면 [옮겨 온 파일 열기]를 누르세요. 옛 PC에서 이 탭의 왼쪽 아래 …를 누르고 [새 PC로 옮기기]로 만든 파일이면 굿바이GOE 없이 열립니다.</p>
     <details id="help">
       <summary>붙여 넣어지지 않을 때</summary>
       <p>아래 글을 복사하고 [파일 직접 고르기]를 누른 뒤, 파일 이름 칸에 붙여 넣으세요.</p>
       <p id="path"></p>
       <button id="copyPath">복사</button> <button id="pick">파일 직접 고르기</button>
+      <p>굿바이GOE의 [DB 가져오기]로 연 쪽지라면 끝의 파일 이름을 @Talk_manual_plain.db로 바꿔 넣으세요.</p>
     </details>
   </div>
 </section>
@@ -271,6 +290,7 @@ a:hover .bub g .l4, a:focus-visible .bub g .l4 { animation-delay: .37s; }
       <div>
         <p id="info"></p>
         <button id="again">새로 불러오기</button>
+        <button id="move">새 PC로 옮기기</button>
         <button id="wipe">이 PC에서 지우기</button>
       </div>
     </details>
@@ -300,7 +320,17 @@ a:hover .bub g .l4, a:focus-visible .bub g .l4 { animation-delay: .37s; }
   <a class="ig" href="https://www.instagram.com/hirame.ki/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><radialGradient id="g" cx=".28" cy="1.05" r="1.15"><stop offset="0" stop-color="#ffdd55"/><stop offset=".12" stop-color="#ffdd55"/><stop offset=".48" stop-color="#ff543e"/><stop offset=".64" stop-color="#d4268f"/><stop offset=".95" stop-color="#4f5bd5"/></radialGradient><rect class="tile" width="24" height="24" fill="url(#g)"/><g class="cam" fill="none" stroke="#fff" stroke-width="1.7"><rect x="5.1" y="5.1" width="13.8" height="13.8" rx="4.2"/><circle class="lens" cx="12" cy="12" r="3.3"/></g><circle class="flash" cx="16.1" cy="7.9" r="1.05" fill="#fff"/></svg><span>제작 <b>@hirame.ki</b></span></a>
   <a class="kt" href="https://open.kakao.com/o/pfvtbDKi" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="tile" width="24" height="24" fill="#fee500"/><g class="bub"><path d="M12 18.75c-.591 0-1.1697-.0413-1.7317-.1209-.5626.3965-3.813 2.6797-4.1198 2.7225 0 0-.1258.0489-.2328-.0141s-.0876-.2282-.0876-.2282c.0322-.2198.8426-3.0183.992-3.5333-2.7452-1.36-4.5701-3.7686-4.5701-6.5135C2.25 6.8168 6.6152 3.375 12 3.375s9.75 3.4418 9.75 7.6875c0 4.2457-4.3652 7.6875-9.75 7.6875z" fill="#371d1e"/><g fill="#fee500"><path class="l1" d="M8.05 9.867h-0.8777v3.3417c0 0.2963 -0.2523 0.5372 -0.5625 0.5372s-0.5625 -0.2409 -0.5625 -0.5372V9.8672h-0.8777c-0.3044 0 -0.552 -0.2471 -0.552 -0.5508s0.2477 -0.5508 0.552 -0.5508h2.8804c0.3044 0 0.552 0.2471 0.552 0.5508s-0.2477 0.5508 -0.552 0.5508z"/><path class="l2" d="M10.687 9.322c-0.095 -0.2699 -0.3829 -0.5475 -0.7503 -0.5557c-0.3663 0.0083 -0.6542 0.2858 -0.749 0.5551l-1.3455 3.5415c-0.1708 0.5305 -0.0217 0.7272 0.1333 0.7988a0.8568 0.8568 0 0 0 0.3576 0.0776c0.2346 0 0.4139 -0.0952 0.4678 -0.2481l0.2787 -0.7297l1.7152 0.0001l0.2785 0.7292c0.0541 0.1532 0.2335 0.2484 0.4681 0.2484a0.8601 0.8601 0 0 0 0.3576 -0.0775c0.1551 -0.0713 0.3041 -0.2681 0.1329 -0.7999l-1.3449 -3.5398zM9.376 11.765l0.5618 -1.5961l0.5618 1.5961H9.3757z"/><path class="l3" d="M15.281 13.148c0 0.2843 -0.2418 0.5156 -0.5391 0.5156h-1.8047c-0.2973 0 -0.5391 -0.2314 -0.5391 -0.5156V9.3281c0 -0.3102 0.2576 -0.5625 0.5742 -0.5625s0.5742 0.2523 0.5742 0.5625v3.3047h1.1953c0.2974 0 0.5392 0.2314 0.5392 0.5156z"/><path class="l4" d="M19.038 12.824a0.558 0.558 0 0 1 0.108 0.4167a0.5588 0.5588 0 0 1 -0.2183 0.371a0.5572 0.5572 0 0 1 -0.3383 0.1135a0.558 0.558 0 0 1 -0.4493 -0.2236l-1.3192 -1.7479l-0.1952 0.1952v1.2273a0.5635 0.5635 0 0 1 -0.5627 0.5628a0.563 0.563 0 0 1 -0.5625 -0.5625V9.3281c0 -0.3102 0.2523 -0.5625 0.5625 -0.5625s0.5625 0.2523 0.5625 0.5625v1.209l1.5694 -1.5694c0.0807 -0.0807 0.1916 -0.1252 0.312 -0.1252c0.1404 0 0.2814 0.0606 0.3871 0.1661c0.0985 0.0984 0.1573 0.2251 0.1654 0.3566c0.0082 0.1327 -0.036 0.2542 -0.1241 0.3425l-1.2818 1.2817l1.3845 1.8344z"/></g></g></svg><span>문의 <b>@hirame.ki</b></span></a>
 </nav>
-<input type="file" id="file" accept=".db" hidden aria-label="굿바이GOE 쪽지 파일">
+<dialog id="lock" aria-labelledby="lockT">
+  <form>
+    <h2 id="lockT"></h2>
+    <p id="lockP"></p>
+    <label><span>비밀번호</span><input id="pw" type="password" autocomplete="new-password"></label>
+    <label id="twice"><span>한 번 더</span><input id="pw2" type="password" autocomplete="new-password"></label>
+    <p id="lockE" role="alert" hidden></p>
+    <div><button type="button" id="lockNo">닫기</button> <button id="lockGo" class="main"></button></div>
+  </form>
+</dialog>
+<input type="file" id="file" hidden aria-label="쪽지 파일">
 <script>
 const Core = (() => {
   'use strict';
@@ -902,6 +932,55 @@ const Core = (() => {
     return recs.length > 0;
   }
 
+  /* ---------- 새 PC로 옮기기: 모든 쪽지를 비밀번호로 잠근 파일 하나 ---------- */
+
+  const SIGN = 'GOEMSG01', HEAD = 40, ROUNDS = 6e5; // 파일 앞 40바이트: 표시 8, 되풀이 수 4, 소금 16, 처음값 12. 그 뒤가 잠근 내용이다
+  const utf8 = s => new TextEncoder().encode(s), rounds = head => new DataView(head.buffer).getUint32(8);
+  const isMoved = u8 => u8.length > HEAD && new TextDecoder().decode(u8.subarray(0, 8)) === SIGN;
+  const rule = head => ({ name: 'AES-GCM', iv: head.slice(28), additionalData: head });
+  const keyBy = async (pw, head) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: head.slice(12, 28), iterations: rounds(head) }, await crypto.subtle.importKey('raw', utf8(pw.normalize()), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  async function pack(pw) {
+    const head = new Uint8Array(HEAD); head.set(utf8(SIGN)); new DataView(head.buffer).setUint32(8, ROUNDS); crypto.getRandomValues(head.subarray(12));
+    return new Blob([head, await crypto.subtle.encrypt(rule(head), await keyBy(pw, head), await through(JSON.stringify(recs), new CompressionStream('gzip')).arrayBuffer())]);
+  }
+  async function unpack(u8, pw) { // 비밀번호가 다르거나 한 글자라도 바뀐 파일이면 풀리지 않는다
+    const head = u8.slice(0, HEAD); if (rounds(head) > 1e7) throw new Error('rounds');
+    const list = JSON.parse(await through(await crypto.subtle.decrypt(rule(head), await keyBy(pw, head), u8.subarray(HEAD)), new DecompressionStream('gzip')).text());
+    if (!list.length || !list.every(r => [r.k, r.d, r.f, r.t, r.s, r.b, r.r].every(x => typeof x === 'string') && Array.isArray(r.a))) throw new Error('shape');
+    return list;
+  }
+
+  // 비밀번호를 묻는 창. work가 글을 돌려주면 잘못된 점으로 보여 주고 창을 그대로 둔다
+  const lock = $('lock'), wrong = t => { $('lockE').textContent = t; $('lockE').hidden = !t; };
+  function askPw({ title, text, twice, go, work }) {
+    $('lockT').textContent = title; $('lockP').textContent = text; $('twice').hidden = !twice; $('pw').placeholder = twice ? '8자 이상' : ''; $('lockGo').textContent = go; wrong('');
+    lock.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); if ($('lockGo').disabled) return; const pw = $('pw').value; wrong('');
+      if (twice && pw.length < 8) { wrong('비밀번호를 8자 이상으로 정해 주세요.'); $('pw').focus(); return; }
+      if (twice && pw !== $('pw2').value) { wrong('두 칸에 넣은 비밀번호가 다릅니다.'); $('pw2').focus(); return; }
+      if (!pw) { $('pw').focus(); return; }
+      $('lockGo').disabled = true; $('lockGo').textContent = '잠시만요'; await rest();
+      const bad = await work(pw); $('lockGo').disabled = false; $('lockGo').textContent = go;
+      if (bad) { wrong(bad); $('pw').select(); } else lock.close();
+    };
+    lock.showModal(); $('pw').focus();
+  }
+  $('lockNo').onclick = () => lock.close();
+  lock.onclose = () => { $('pw').value = $('pw2').value = ''; };
+  $('move').onclick = () => {
+    $('manage').open = false;
+    askPw({
+      title: '새 PC로 옮기기', twice: true, go: '파일 만들기',
+      text: `쪽지와 대화 ${num(recs.length)}개를 파일 하나에 담습니다. 새 PC의 브리티에서 이 탭을 열고 [옮겨 온 파일 열기]로 열면 굿바이GOE가 없어도 됩니다. 비밀번호를 잊으면 열 수 없습니다.`,
+      work: async pw => {
+        try {
+          const a = el('a'), d = new Date().toLocaleDateString('sv'); a.href = URL.createObjectURL(await pack(pw)); a.download = `GOE메시지_${d}.goemsg`; if (!lock.open) return '';
+          a.click(); say("파일을 USB 같은 곳에 저장해 새 PC로 옮기세요. 새 PC에서 열어 본 뒤, 이 PC를 넘기기 전에 왼쪽 아래 …에서 '이 PC에서 지우기'를 누르세요."); return '';
+        } catch { return '파일을 만들지 못했습니다. 다시 눌러 주세요.'; }
+      },
+    });
+  };
+
   /* ---------- 불러오기 ---------- */
 
   // 웹 화면은 파일을 스스로 열 수 없다. 굿바이GOE가 쪽지를 풀어 두는 위치를 복사해 놓고 파일 창을 열어, 붙여 넣기만 하면 되게 한다
@@ -916,33 +995,42 @@ const Core = (() => {
     try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
   }
   let pulling = false;
+  const choose = kind => { $('file').accept = kind; $('file').click(); };
   async function pull() { // 창이 먼저 뜨면 복사가 막히므로 복사를 끝낸 뒤 연다
     setErr('');
     if (!(await copy(PLAIN))) { $('help').open = true; setErr("위치를 복사하지 못했습니다. '붙여 넣어지지 않을 때'의 글을 직접 복사해 주세요."); return; }
-    pulling = true; $('file').click();
+    pulling = true; choose('.db');
   }
   $('pull').onclick = pull;
   $('again').onclick = () => { $('manage').open = false; say('파일 창에서 Ctrl + V를 누른 다음 Enter를 누르세요.'); pull(); };
-  $('pick').onclick = () => { pulling = false; $('file').click(); };
+  $('pick').onclick = () => { pulling = false; choose('.db,.goemsg'); };
+  $('moved').onclick = () => { setErr(''); pulling = false; choose('.goemsg,.db'); }; // 굿바이GOE 백업 파일도 보이게 해서, 고르면 까닭과 길을 알려 준다
   $('copyPath').onclick = async () => { $('copyPath').textContent = (await copy(PLAIN)) ? '복사했습니다' : '복사하지 못했습니다'; setTimeout(() => { $('copyPath').textContent = '복사'; }, 1600); };
   $('file').addEventListener('cancel', () => {
     say('');
     if (pulling) setErr('파일이나 경로를 찾을 수 없다고 나왔다면, 굿바이GOE에 로그인해 쪽지 목록이 보이는지 확인하고 다시 눌러 주세요.');
   });
+  async function take(list) { // 이미 있는 쪽지와 합쳐 저장하고 보여 준다
+    const before = recs.length;
+    recs = Core.merge(before ? [list, recs] : [list]); when0 = Date.now();
+    let kept = KEEP;
+    if (KEEP) try { await save(); } catch { kept = false; }
+    setErr(''); show();
+    const more = !before ? `${num(recs.length)}개를 불러왔습니다.` : recs.length > before ? `새 쪽지 ${num(recs.length - before)}개를 더해 모두 ${num(recs.length)}개입니다.` : `새로 들어온 쪽지가 없습니다. 모두 ${num(recs.length)}개입니다.`;
+    say(kept ? `${more} 이 PC에 저장했으니 다음부터는 탭을 누르면 바로 열립니다.` : `${more} 저장하지 않아 창을 닫으면 사라집니다.`);
+  }
+  const LOCKED = '굿바이GOE의 [DB 내보내기]로 만든 파일은 암호화되어 있어 여기서 바로 열 수 없습니다. 옛 PC의 이 탭에서 [새 PC로 옮기기]로 만든 파일을 여세요. 옛 PC를 쓸 수 없으면 굿바이GOE의 [DB 가져오기]로 먼저 여세요.';
   $('file').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     $('pull').disabled = true; $('pull').textContent = '읽는 중입니다'; say($('start').hidden ? '읽는 중입니다.' : ''); await rest();
     try {
-      const got = await Core.readFile(f.name, new Uint8Array(await f.arrayBuffer()), f.lastModified);
-      if (!got.recs?.length) setErr(got.skip || '읽을 쪽지가 없습니다.');
-      else {
-        const before = recs.length;
-        recs = Core.merge(before ? [got.recs, recs] : [got.recs]); when0 = Date.now();
-        let kept = KEEP;
-        if (KEEP) try { await save(); } catch { kept = false; }
-        setErr(''); show();
-        const more = !before ? `${num(recs.length)}개를 불러왔습니다.` : recs.length > before ? `새 쪽지 ${num(recs.length - before)}개를 더해 모두 ${num(recs.length)}개입니다.` : `새로 들어온 쪽지가 없습니다. 모두 ${num(recs.length)}개입니다.`;
-        say(kept ? `${more} 이 PC에 저장했으니 다음부터는 탭을 누르면 바로 열립니다.` : `${more} 저장하지 않아 창을 닫으면 사라집니다.`);
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      if (isMoved(u8)) {
+        say(''); setErr('');
+        askPw({ title: '옮겨 온 파일 열기', text: '옛 PC에서 이 파일을 만들 때 정한 비밀번호를 넣으세요.', go: '열기', work: async pw => { let list; try { list = await unpack(u8, pw); } catch { return '비밀번호가 다르거나 파일이 손상되었습니다. 다시 넣어 보세요.'; } if (lock.open) await take(list); return ''; } });
+      } else {
+        const got = await Core.readFile(f.name, u8, f.lastModified);
+        if (got.recs?.length) await take(got.recs); else setErr(/^암호화된/.test(got.skip) ? LOCKED : got.skip || '읽을 쪽지가 없습니다.');
       }
     } catch { setErr('파일을 읽지 못했습니다. 굿바이GOE가 파일을 쓰는 중일 수 있으니 잠시 뒤 다시 불러오세요.'); }
     e.target.value = ''; $('pull').disabled = false; $('pull').textContent = '쪽지 불러오기';
@@ -959,7 +1047,7 @@ const Core = (() => {
   const calm = () => { clearTimeout(sure); sure = 0; $('wipe').textContent = '이 PC에서 지우기'; $('wipe').className = ''; };
   $('manage').ontoggle = () => { if (!$('manage').open) calm(); };
   document.addEventListener('pointerdown', e => { if (!$('manage').contains(e.target)) $('manage').open = false; });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('manage').open) $('manage').open = false; else if (!cond.hidden) { fold(true); $('filter').focus(); } else $('view').classList.remove('reading'); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || lock.open) return; if ($('manage').open) $('manage').open = false; else if (!cond.hidden) { fold(true); $('filter').focus(); } else $('view').classList.remove('reading'); });
 
   // 브리티의 웹사이트 탭은 새 창을 막아 두어 보통 링크는 눌러도 열리지 않는다. 그때는 윈도우에 맡겨 엣지로 연다
   document.addEventListener('click', e => {
