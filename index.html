@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pD2SAE9QH0KKOtBuyHfeWtrEa9oQ1ZCtmGAS7zilwaM='; style-src 'sha256-tKF7NopDOYSk3WLRvX5uf3lCH9IDvL6Ll7XbGx4rtXU='; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pD2SAE9QH0KKOtBuyHfeWtrEa9oQ1ZCtmGAS7zilwaM='; style-src 'sha256-zwIoaNERySRPw4qQcf+Kgwm4cB63/lTQkRrisE8Rx/E='; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
@@ -80,10 +80,12 @@ kbd { padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; font:
 #kinds [data-k="보냄"][aria-pressed="true"] .i, .item[data-k="보냄"] .who .i { color: var(--out); }
 #kinds [data-k="대화"][aria-pressed="true"] .i, .item[data-k="대화"] .who .i { color: var(--chat); }
 #manage { position: relative; margin-top: auto; }
-#manage summary { display: grid; place-items: center; width: 42px; height: 36px; border-radius: 11px; color: var(--soft); list-style: none; }
+#manage { --m: #7038e8; --m-deep: #4f1fbd; --m-line: #c6acff; }
+#manage summary { display: grid; place-items: center; width: 50px; height: 42px; border: 3px solid var(--m-line); border-radius: 13px; background: var(--m) padding-box; color: #fff; list-style: none; } /* 못 찾는 분이 많아 눈에 띄는 색으로 */
+#manage summary .i { width: 24px; height: 24px; }
 #manage summary::-webkit-details-marker { display: none; }
-#manage summary:hover, #manage[open] summary { background: var(--field); color: var(--ink); }
-#manage div { position: absolute; z-index: 6; left: 48px; bottom: 0; width: 236px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--lift); }
+#manage summary:hover, #manage[open] summary { background-color: var(--m-deep); }
+#manage div { position: absolute; z-index: 6; left: 58px; bottom: 0; width: 236px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--lift); }
 #info { margin: 0 0 10px; color: var(--soft); font-size: 13px; }
 #manage div button { display: block; width: 100%; height: 34px; margin-top: 6px; border-radius: 9px; background: var(--field); }
 #manage div button:hover { background: var(--hover); }
@@ -213,7 +215,8 @@ a:hover .bub g .l4, a:focus-visible .bub g .l4 { animation-delay: .37s; }
 /* 뷰 설정을 바꿔 탭이 좁을 때: 목록과 내용을 번갈아 보여 준다 */
 @media (max-width: 640px) {
   #view { grid-template-columns: 54px minmax(0, 1fr); }
-  #kinds button, #around { width: 46px; }
+  #kinds button, #around, #manage summary { width: 46px; }
+  #manage div { left: 52px; }
   #filter { padding: 0 9px; }
   #cond { padding: 12px; }
   .f > span { flex-basis: 54px; }
@@ -243,7 +246,7 @@ a:hover .bub g .l4, a:focus-visible .bub g .l4 { animation-delay: .37s; }
 <svg hidden aria-hidden="true">
   <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
   <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.6"/></symbol>
   <symbol id="i-all" viewBox="0 0 24 24"><path d="m12 4 8.5 4.6L12 13.2 3.5 8.6z"/><path d="m3.5 13.4 8.5 4.6 8.5-4.6"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 3.5v9.2M8.2 9.2l3.8 3.7 3.8-3.7"/><path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M20.5 3.5 3.7 9.3l7 3.9 3.9 7z"/><path d="m10.7 13.2 9.8-9.7"/></symbol>
